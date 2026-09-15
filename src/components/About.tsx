@@ -22,11 +22,11 @@ const certifications = [
 export default function About() {
   const sectionRef = useRef<HTMLDivElement>(null);
   
-  // Default values before Firebase loads
+  // Start at 0 so it doesn't flash incorrect hardcoded stats
   const [stats, setStats] = useState({
-    projects: 16,
-    buildings: 30,
-    trainings: 8,
+    projects: 0,
+    buildings: 0,
+    trainings: 0,
   });
 
   useEffect(() => {
@@ -41,21 +41,20 @@ export default function About() {
 
         snap.docs.forEach(doc => {
           const data = doc.data();
+          totalProjects++; // All entries in the portfolio count as projects
           if ((data.category || '').trim().toLowerCase() === 'training') {
             trainingCount++;
-          } else {
-            totalProjects++;
           }
           if (data.client) {
             uniqueClients.add(data.client.trim().toLowerCase());
           }
         });
 
-        // Use the actual DB counts, but keep minimums of 1 just in case
+        // Use the actual DB counts
         setStats({
-          projects: Math.max(1, totalProjects),
-          buildings: Math.max(1, uniqueClients.size),
-          trainings: Math.max(0, trainingCount),
+          projects: totalProjects,
+          buildings: uniqueClients.size,
+          trainings: trainingCount,
         });
       } catch (err) {
         console.error('Error fetching stats:', err);

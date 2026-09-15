@@ -28,11 +28,11 @@ export const metadata: Metadata = {
     follow: true,
   },
   alternates: {
-    canonical: "https://boltekenterprise.com",
+    canonical: "https://boltekenterprise.com.np",
   },
   openGraph: {
     type: "website",
-    url: "https://boltekenterprise.com",
+    url: "https://boltekenterprise.com.np",
     title: "BolteK Enterprise | Nepal's Leading Fire Protection Company",
     description: "Fire hydrant systems, sprinklers, alarms, suppression & safety training across Nepal. Serving hotels, hospitals, offices & industries.",
   }

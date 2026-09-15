@@ -1,31 +1,33 @@
 "use client";
 import { Phone, Mail, MapPin, ArrowUp } from 'lucide-react';
+import Link from 'next/link';
 
-const footerLinks = {
-  Services: [
-    { label: 'Fire Hydrant Systems',  href: '#services' },
-    { label: 'Sprinkler Systems',     href: '#services' },
-    { label: 'Fire Alarm Systems',    href: '#services' },
-    { label: 'Suppression Systems',   href: '#services' },
-    { label: 'Maintenance & AMC',     href: '#services' },
-    { label: 'Fire Safety Training',  href: '#trainings' },
-  ],
-  Company: [
-    { label: 'About Us',      href: '#about' },
-    { label: 'Our Portfolio', href: '#portfolio' },
-    { label: 'Past Projects', href: '#portfolio' },
-    { label: 'Trainings',     href: '#trainings' },
-    { label: 'Contact Us',    href: '#contact' },
-  ],
-  Industries: [
-    { label: 'Hotels & Hospitality',       href: '#portfolio' },
-    { label: 'Hospitals & Healthcare',     href: '#portfolio' },
-    { label: 'Industrial Buildings',       href: '#portfolio' },
-    { label: 'Commercial Offices',         href: '#portfolio' },
-    { label: 'Residential Buildings',      href: '#services' },
-    { label: 'Educational Institutions',   href: '#trainings' },
-  ],
-};
+const footerServices = [
+  { label: 'Fire Risk Assessment', href: '/services/fire-safety-audit-risk-assessment' },
+  { label: 'Hydrant & Sprinklers', href: '/services/fire-fighting-systems' },
+  { label: 'Fire Alarm Systems', href: '/services/fire-detection-alarm-systems' },
+  { label: 'Clean Agent Suppression', href: '/services/fire-suppression-systems' },
+  { label: 'Fire Doors & Passive', href: '/services/fire-doors-passive-protection' },
+  { label: 'Maintenance & AMC', href: '/services/amc-fire-safety-equipment' },
+  { label: 'Fire Safety Training', href: '/services/fire-safety-training' },
+  { label: 'View All 13 Services →', href: '/services' },
+];
+
+const footerCompany = [
+  { label: 'About Us', href: '/about' },
+  { label: 'Our Portfolio', href: '/portfolio' },
+  { label: 'Education & Blog', href: '/education' },
+  { label: 'Equipment Shop', href: '/shop' },
+];
+
+const footerIndustries = [
+  { label: 'Hotels & Hospitality', href: '/portfolio' },
+  { label: 'Hospitals & Healthcare', href: '/portfolio' },
+  { label: 'Industrial Buildings', href: '/portfolio' },
+  { label: 'Commercial Offices', href: '/portfolio' },
+  { label: 'Residential Buildings', href: '/services' },
+  { label: 'Educational Institutions', href: '/services' },
+];
 
 const seoKeywords = [
   'fire protection company nepal',
@@ -40,8 +42,6 @@ const seoKeywords = [
 
 export default function Footer() {
   const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
-  const handleNavClick = (href: string) =>
-    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
 
   return (
     <footer className="bg-burgundy text-white">
@@ -72,7 +72,6 @@ export default function Footer() {
                 href="tel:+9779766866032"
                 className="flex items-center gap-2.5 text-gray-400 hover:text-white transition-colors text-sm"
               >
-                {/* Ivory icon */}
                 <Phone className="w-4 h-4 flex-shrink-0" style={{ color: '#FAF9F6' }} />
                 +977-9766866032
               </a>
@@ -80,12 +79,10 @@ export default function Footer() {
                 href="mailto:boltekenterprise@gmail.com"
                 className="flex items-center gap-2.5 text-gray-300 hover:text-white transition-colors text-sm"
               >
-                {/* Ivory icon */}
                 <Mail className="w-4 h-4 flex-shrink-0" style={{ color: '#FAF9F6' }} />
                 boltekenterprise@gmail.com
               </a>
               <div className="flex items-start gap-2.5 text-gray-300 text-sm">
-                {/* Ivory icon */}
                 <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: '#FAF9F6' }} />
                 Padamsal, Tarakeshwor-2, Kathmandu, Nepal
               </div>
@@ -104,7 +101,6 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   aria-label={s.label}
                   className="w-9 h-9 bg-black/20 flex items-center justify-center transition-colors"
-                  style={{ transition: 'background 0.2s' }}
                   onMouseEnter={e => { 
                     (e.currentTarget as HTMLElement).style.background = '#FAF9F6'; 
                     const icon = (e.currentTarget as HTMLElement).querySelector('svg');
@@ -124,28 +120,63 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Links columns */}
-          {Object.entries(footerLinks).map(([title, links]) => (
-            <div key={title}>
-              <h4
-                className="font-heading font-bold text-sm uppercase tracking-widest mb-4 text-white"
-              >
-                {title}
-              </h4>
-              <ul className="space-y-2.5">
-                {links.map((link) => (
-                  <li key={link.label}>
-                    <button
-                      onClick={() => handleNavClick(link.href)}
-                      className="text-gray-400 hover:text-white text-sm transition-colors text-left"
-                    >
-                      {link.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          {/* Services Column */}
+          <div>
+            <h4 className="font-heading font-bold text-sm uppercase tracking-widest mb-4 text-white">
+              Services
+            </h4>
+            <ul className="space-y-2.5">
+              {footerServices.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="text-gray-400 hover:text-white text-sm transition-colors block"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Company Column */}
+          <div>
+            <h4 className="font-heading font-bold text-sm uppercase tracking-widest mb-4 text-white">
+              Company
+            </h4>
+            <ul className="space-y-2.5">
+              {footerCompany.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="text-gray-400 hover:text-white text-sm transition-colors block"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Industries Column */}
+          <div>
+            <h4 className="font-heading font-bold text-sm uppercase tracking-widest mb-4 text-white">
+              Industries
+            </h4>
+            <ul className="space-y-2.5">
+              {footerIndustries.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="text-gray-400 hover:text-white text-sm transition-colors block"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
         </div>
 
         {/* SEO keywords */}
@@ -170,8 +201,7 @@ export default function Footer() {
             © {new Date().getFullYear()} BolteK Enterprise Pvt. Ltd. All rights reserved. Registered in Nepal.
           </p>
           <div className="flex items-center gap-4">
-            <span className="text-gray-500 text-xs">boltekenterprise.com</span>
-            {/* Scroll-to-top — Ivory */}
+            <span className="text-gray-500 text-xs">boltekenterprise.com.np</span>
             <button
               onClick={scrollTop}
               className="w-8 h-8 flex items-center justify-center transition-colors group"
