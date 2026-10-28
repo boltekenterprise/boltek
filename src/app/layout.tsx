@@ -45,6 +45,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1415644179515601"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="min-h-screen bg-ivory text-stone-900 flex flex-col">
         <Providers>
           {children}
