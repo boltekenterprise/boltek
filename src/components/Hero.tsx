@@ -107,8 +107,8 @@ export default function Hero() {
         
         {/* ── Left: headline & CTAs ── */}
         <div className="w-full lg:w-[45%] flex flex-col justify-center text-left z-10 shrink-0 py-6 lg:py-0">
-          <h1 className="font-heading font-black text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.05] text-[#111111] mb-4 lg:mb-6">
-            Engineering <span style={{ color: '#6B1724' }}>Fire Safe Nepal !</span>
+          <h1 className="font-display font-black text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.05] text-[#111111] mb-4 lg:mb-6">
+            Engineering <span style={{ color: '#6B1724' }}>Fire Safe Nepal</span>
           </h1>
           <p className="text-stone-600 text-base lg:text-lg max-w-lg mb-6 lg:mb-8 leading-relaxed font-light">
             Engineering world-class fire protection systems, safety trainings, and equipment supply across Nepal for 20+ years.

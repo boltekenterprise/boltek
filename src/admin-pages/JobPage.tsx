@@ -1,27 +1,25 @@
 "use client";
 import { useState, useEffect } from 'react';
 import { useAuth } from '../lib/AuthContext';
-import { LogOut, AlertCircle, Loader, FileText, ListTodo, Settings, BarChart3, Briefcase, ShoppingBag, BookOpen } from 'lucide-react';
+import { LogOut, AlertCircle, Loader, FileText, Briefcase, ShoppingBag, BookOpen } from 'lucide-react';
 import BlogManager from './BlogManager';
 import QuotationManager from './QuotationManager';
-import TaskManager from './TaskManager';
-import RoleBasedDashboard from './RoleBasedDashboard';
 import PortfolioManager from './PortfolioManager';
 import ProductManager from './ProductManager';
+import BoltekpediaManager from './BoltekpediaManager';
 
-type TabType = 'dashboard' | 'quotations' | 'tasks' | 'portfolio' | 'blogs' | 'products';
+type TabType = 'boltekpedia' | 'quotations' | 'portfolio' | 'blogs' | 'products';
 
 const tabs = [
-  { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
+  { id: 'boltekpedia', label: 'Boltekpedia (CSV/DB)', icon: BookOpen },
   { id: 'quotations', label: 'Quotations', icon: FileText },
-  { id: 'tasks', label: 'Tasks', icon: ListTodo },
   { id: 'portfolio', label: 'Portfolio', icon: Briefcase },
   { id: 'blogs', label: 'Blogs', icon: BookOpen },
   { id: 'products', label: 'Shop Products', icon: ShoppingBag },
 ];
 
 export default function JobPage() {
-  const [activeTab, setActiveTab] = useState<TabType>('dashboard');
+  const [activeTab, setActiveTab] = useState<TabType>('boltekpedia');
   const [isAuthorized, setIsAuthorized] = useState<boolean | null>(null);
   const [verificationSending, setVerificationSending] = useState(false);
   const [verificationMessage, setVerificationMessage] = useState('');
@@ -190,9 +188,8 @@ export default function JobPage() {
 
       {/* Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {activeTab === 'dashboard' && <RoleBasedDashboard />}
+        {activeTab === 'boltekpedia' && <BoltekpediaManager />}
         {activeTab === 'quotations' && <QuotationManager />}
-        {activeTab === 'tasks' && <TaskManager />}
         {activeTab === 'portfolio' && <PortfolioManager />}
         {activeTab === 'blogs' && <BlogManager />}
         {activeTab === 'products' && <ProductManager />}

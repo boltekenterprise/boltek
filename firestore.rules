@@ -36,6 +36,10 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
     }
+    match /boltekpedia/{termId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
 
     // Admin-only collections (only admin can read and write)
     match /quotations/{quotationId} {

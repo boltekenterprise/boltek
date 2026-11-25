@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from 'react';
-import { PlayCircle, BookOpen, Share2, Calendar, ArrowRight, ShieldAlert } from 'lucide-react';
+import { PlayCircle, BookOpen, Share2, Calendar, ArrowRight, ShieldAlert, Target, Eye } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { db } from '../lib/firebase';
@@ -83,18 +83,59 @@ export default function Trainings() {
   return (
     <section id="education" ref={sectionRef} className="min-h-screen py-20 bg-transparent text-stone-900 border-t border-burgundy/10">
        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header */}
-          <div className="text-center max-w-3xl mx-auto mb-16 animate-on-scroll">
-            <span className="text-[#6B1724] text-xs font-bold uppercase tracking-[0.25em] font-heading">
-              Our Educational Mission
-            </span>
-            <h2 className="font-heading font-black text-4xl sm:text-5xl text-stone-900 mt-3 mb-5 leading-[1.15]">
-              Spreading Fire <span className="text-[#6B1724]">Safety Awareness</span>
-            </h2>
-            <div className="section-divider mx-auto mb-5" />
-            <p className="text-stone-600 text-base leading-relaxed font-light">
-              BolteK is committed to building a fire-safe nation. Through corporate workshops, public tutorials, community campaigns, and expert articles, we empower individuals to prevent, respond to, and mitigate fire hazards.
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-end mb-10 animate-on-scroll">
+            <div>
+              <span className="text-[#6B1724] text-xs font-bold uppercase tracking-[0.25em] font-heading">
+                Our Educational Mission
+              </span>
+              <h2 className="font-heading font-black text-4xl sm:text-5xl text-stone-900 mt-3 leading-[1.1]">
+                Fire safety starts with <span className="text-[#6B1724]">knowing what to do.</span>
+              </h2>
+            </div>
+            <p className="text-stone-600 text-base sm:text-lg leading-relaxed">
+              We make fire-safety knowledge easier to find, understand, and put into practice—from clear guides and courses to hands-on training for workplaces and communities.
             </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-5 mb-16 animate-on-scroll">
+            <article className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#6B1724] via-[#4B0F19] to-[#2C070D] p-7 sm:p-9 text-white shadow-[0_16px_40px_rgba(75,15,25,0.18)]">
+              <div aria-hidden="true" className="absolute -right-12 -top-16 h-48 w-48 rounded-full border-[24px] border-white/5" />
+              <div className="relative">
+                <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-white">
+                  <Target className="h-6 w-6" />
+                </div>
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-white/70">Our Mission</p>
+                <h3 className="max-w-xl font-heading text-2xl sm:text-3xl font-bold leading-snug">
+                  Make fire-safety knowledge practical and accessible across Nepal.
+                </h3>
+                <p className="mt-4 max-w-xl leading-relaxed text-white/80">
+                  Give people the understanding and skills to prevent fires, respond with confidence, and protect lives and property.
+                </p>
+              </div>
+            </article>
+
+            <article className="rounded-2xl border border-burgundy/10 bg-white p-7 sm:p-9 shadow-[0_8px_30px_rgba(107,23,36,0.06)]">
+              <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-burgundy/5 text-[#6B1724]">
+                <Eye className="h-6 w-6" />
+              </div>
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#6B1724]">Our Vision</p>
+              <h3 className="max-w-xl font-heading text-2xl sm:text-3xl font-bold leading-snug text-stone-900">
+                A fire-safe Nepal, prepared for every emergency.
+              </h3>
+              <p className="mt-4 max-w-xl leading-relaxed text-stone-600">
+                A future where every person, workplace, and community is informed, prepared, and ready to act when it matters.
+              </p>
+            </article>
+          </div>
+
+          <div className="mb-7 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h3 className="font-heading text-2xl font-bold text-stone-900">How we bring this to life</h3>
+              <p className="mt-1 text-sm text-stone-600">Practical ways to learn, prepare, and build safer communities.</p>
+            </div>
+            <Link href="/education" className="inline-flex items-center gap-2 text-sm font-bold text-[#6B1724] hover:text-[#ED2100] transition-colors">
+              Explore the Education Hub <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
 
           {/* Grid for the 4 Educational Pillars */}

@@ -48,8 +48,7 @@ const navLinks: NavLink[] = [
     label: 'Education',
     href: '/education',
     items: [
-      { label: 'Education Hub', href: '/education' },
-      { label: 'Encyclopedia (A–Z)', href: '/education/encyclopedia' },
+      { label: 'Boltekpedia (A–Z)', href: '/education/boltekpedia' },
       { label: 'Articles', href: '/education/articles' },
       { label: 'Recorded Courses', href: '/education/courses' },
       { label: 'Workshops & Trainings', href: '/education/workshops' },
@@ -63,15 +62,8 @@ const navLinks: NavLink[] = [
     items: [
       { label: 'All Tools Hub', href: '/tools' },
       { label: 'Fire Hydrant Estimator', href: '/tools/hydrant-estimator' },
-      { label: 'Fire Alarm Estimator', href: '/tools/alarm-estimator' },
       { label: 'Fire Risk Assessment', href: '/tools/fire-risk-assessment' },
-      { label: 'Sprinkler Estimator', href: '/tools/sprinkler-estimator' },
-      { label: 'AMC Package Finder', href: '/tools/amc-package-finder' },
-      { label: 'System Requirement Check', href: '/tools/system-requirement-check' },
-      { label: 'Training Quote', href: '/tools/training-quote' },
-      { label: 'Evacuation Drill Planner', href: '/tools/drill-planner' },
-      { label: 'Extinguisher Selector', href: '/tools/extinguisher-selector' },
-      { label: 'Pump & Tank Sizing', href: '/tools/pump-tank-sizing' },
+      { label: 'Extinguisher Selection & Placement', href: '/tools/extinguisher-selector' },
     ],
   },
   {

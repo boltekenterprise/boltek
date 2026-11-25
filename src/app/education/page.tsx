@@ -16,8 +16,8 @@ import {
 
 const EDUCATION_SECTIONS = [
   {
-    title: "Fire Safety Encyclopedia",
-    href: "/education/encyclopedia",
+    title: "Boltekpedia",
+    href: "/education/boltekpedia",
     description: "Fire safety A–Z glossary and clear explainers for equipment, codes, and techniques.",
     icon: BookOpen,
   },
@@ -68,7 +68,7 @@ export default function EducationHubPage() {
               Fire Safety Knowledge &amp; Training
             </h1>
             <p className="mt-4 text-lg text-gray-600">
-              Explore our A–Z encyclopedia, practical articles, recorded courses, on-site workshops,
+              Explore our Boltekpedia A–Z glossary, practical articles, recorded courses, on-site workshops,
               compliance guides, and free downloadable resources.
             </p>
           </div>
