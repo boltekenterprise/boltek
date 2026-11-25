@@ -4,6 +4,7 @@ import Services from "@/components/Services";
 import Portfolio from "@/components/Portfolio";
 import Trainings from "@/components/Trainings";
 import About from "@/components/About";
+import GoogleReviews from "@/components/GoogleReviews";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 
@@ -17,6 +18,7 @@ export default function Home() {
         <Portfolio />
         <Trainings />
         <About />
+        <GoogleReviews />
         <Contact />
       </main>
       <Footer />

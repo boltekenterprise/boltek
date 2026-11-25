@@ -28,11 +28,10 @@ export default function Contact() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const subject = encodeURIComponent(`Fire Protection Inquiry from ${form.name}`);
-    const body    = encodeURIComponent(
-      `Name: ${form.name}\nEmail: ${form.email}\nPhone: ${form.phone}\nService: ${form.service}\n\nMessage:\n${form.message}`
+    const text = encodeURIComponent(
+      `*New Fire Protection Inquiry*\n\n*Name:* ${form.name}\n*Phone:* ${form.phone}\n*Email:* ${form.email}\n*Service:* ${form.service || 'General Inquiry'}\n\n*Message:*\n${form.message}`
     );
-    window.location.href = `mailto:boltekenterprise@gmail.com?subject=${subject}&body=${body}`;
+    window.open(`https://wa.me/9779766866032?text=${text}`, '_blank', 'noopener,noreferrer');
     setSubmitted(true);
   };
 
