@@ -190,7 +190,8 @@ function getBranchPointAtDistance(
 function distributeHydrantPosts(
   branches: PipeBranch[],
   hydrantSpacingM: number,
-  pixelsPerMeter: number
+  pixelsPerMeter: number,
+  pumpPos: Point | null
 ): HydrantPost[] {
   if (pixelsPerMeter <= 0 || hydrantSpacingM <= 0) return [];
 
@@ -214,11 +215,15 @@ function distributeHydrantPosts(
   const coverageRadiusSq = coverageRadiusPx * coverageRadiusPx;
   const minimumCenterDistanceSq = (coverageRadiusPx * 2) ** 2;
   const selected: HydrantPost[] = [];
+  const coverageCenters = () => [
+    ...(pumpPos ? [pumpPos] : []),
+    ...selected.map((post) => post.pt),
+  ];
 
   const overlapsSelected = (point: Point) =>
-    selected.some((post) => {
-      const dx = post.pt[0] - point[0];
-      const dy = post.pt[1] - point[1];
+    coverageCenters().some((center) => {
+      const dx = center[0] - point[0];
+      const dy = center[1] - point[1];
       return dx * dx + dy * dy < minimumCenterDistanceSq - 1e-6;
     });
 
@@ -248,14 +253,14 @@ function distributeHydrantPosts(
         if (lengthPx <= 0 || segmentLengthM <= 0) continue;
 
         const intervals: { start: number; end: number }[] = [];
-        selected.forEach((post) => {
-          const centerDx = post.pt[0] - start[0];
-          const centerDy = post.pt[1] - start[1];
+        coverageCenters().forEach((center) => {
+          const centerDx = center[0] - start[0];
+          const centerDy = center[1] - start[1];
           const centerT = (centerDx * dx + centerDy * dy) / (lengthPx * lengthPx);
           const closestX = start[0] + dx * centerT;
           const closestY = start[1] + dy * centerT;
-          const offsetX = post.pt[0] - closestX;
-          const offsetY = post.pt[1] - closestY;
+          const offsetX = center[0] - closestX;
+          const offsetY = center[1] - closestY;
           const perpendicularDistanceSq = offsetX * offsetX + offsetY * offsetY;
           if (perpendicularDistanceSq > coverageRadiusSq) return;
 
@@ -306,6 +311,23 @@ function distributeHydrantPosts(
   branches.forEach((branch, branchIdx) => {
     const branchLengthM = branchLengthsM[branchIdx] || 0;
     if (branchLengthM <= 0) return;
+
+    if (branchIdx === 0 && pumpPos && distPt(branch.pts[0], pumpPos) < 1e-6) {
+      for (
+        let distanceFromPumpM = hydrantSpacingM;
+        distanceFromPumpM <= branchLengthM + 1e-6;
+        distanceFromPumpM += hydrantSpacingM
+      ) {
+        const post = getBranchPointAtDistance(
+          branch,
+          branchIdx,
+          distanceFromPumpM,
+          pixelsPerMeter
+        );
+        if (post && !overlapsSelected(post.pt)) selected.push(post);
+      }
+      return;
+    }
 
     const postCount = Math.max(1, Math.ceil(branchLengthM / hydrantSpacingM));
     const endOffsetM =
@@ -439,8 +461,8 @@ export default function HydrantEstimatorPage() {
 
   const pixelsPerMeter = useMemo(() => estimatePixelsPerMeter(branches), [branches]);
   const branchPosts = useMemo(
-    () => distributeHydrantPosts(branches, hydrantSpacingM, pixelsPerMeter),
-    [branches, hydrantSpacingM, pixelsPerMeter]
+    () => distributeHydrantPosts(branches, hydrantSpacingM, pixelsPerMeter, pumpPos),
+    [branches, hydrantSpacingM, pixelsPerMeter, pumpPos]
   );
   const cumulativePostDistancesM = branchPosts.map((post) => post.distM);
   const postCount = branchPosts.length;
@@ -537,7 +559,19 @@ export default function HydrantEstimatorPage() {
     cx.fillStyle = "rgba(34,197,94,0.08)";
     cx.strokeStyle = "rgba(22,163,74,0.35)";
     cx.lineWidth = 1.5;
+    if (pumpPos && pixelsPerMeter > 0) {
+      cx.beginPath();
+      cx.arc(pumpPos[0], pumpPos[1], (hydrantSpacingM / 2) * pixelsPerMeter, 0, Math.PI * 2);
+      cx.fillStyle = "rgba(29,95,138,0.08)";
+      cx.strokeStyle = "rgba(29,95,138,0.55)";
+      cx.setLineDash([5, 4]);
+      cx.fill();
+      cx.stroke();
+      cx.setLineDash([]);
+    }
     branchPosts.forEach((post) => {
+      cx.fillStyle = "rgba(34,197,94,0.08)";
+      cx.strokeStyle = "rgba(22,163,74,0.35)";
       cx.beginPath();
       cx.arc(post.pt[0], post.pt[1], (hydrantSpacingM / 2) * pixelsPerMeter, 0, Math.PI * 2);
       cx.fill();
@@ -1869,7 +1903,7 @@ export default function HydrantEstimatorPage() {
                         About {hydrantSpacingM}m center-to-center
                       </span>
                       <span className="text-[10px] text-gray-500">
-                        Coverage circles have {hydrantSpacingM / 2}m radius and touch on straight routes.
+                        Pump house is included as a spacing point; its circle is not counted as a hydrant.
                       </span>
                     </div>
 
