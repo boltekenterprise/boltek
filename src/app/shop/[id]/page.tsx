@@ -1,16 +1,22 @@
-import { doc, getDoc, collection, getDocs } from 'firebase/firestore';
+import { doc, getDoc, collection, getDocs, query, where, limit } from 'firebase/firestore';
 import { db } from "@/lib/firebase";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Link from 'next/link';
-import { ArrowLeft, Settings, HelpCircle, ShieldAlert, Award } from 'lucide-react';
+import { ArrowLeft, Settings, HelpCircle, ShieldAlert, Award, MessageCircle, Phone } from 'lucide-react';
 import { Metadata } from "next";
+import { slugifyProduct } from "@/lib/shopCategories";
 
 export const revalidate = 60; // ISR: refresh every 1 minute
 
 interface Product {
+  id?: string;
+  slug?: string;
+  sku?: string;
   title: string;
   category: string;
+  subcategory?: string;
+  brand?: string;
   price?: string;
   image: string;
   details: string;
@@ -19,12 +25,34 @@ interface Product {
   essay: string;
 }
 
-async function getProductData(id: string): Promise<Product | null> {
+async function getProductData(idOrSlug: string): Promise<Product | null> {
   try {
-    const docRef = doc(db, 'shop_products', id);
+    // 1. Direct Firestore document ID lookup (backward compatible)
+    const docRef = doc(db, 'shop_products', idOrSlug);
     const docSnap = await getDoc(docRef);
     if (docSnap.exists()) {
-      return docSnap.data() as Product;
+      return { id: docSnap.id, ...(docSnap.data() as Product) };
+    }
+
+    // 2. Lookup by stored slug field
+    const slugQuery = query(
+      collection(db, 'shop_products'),
+      where('slug', '==', idOrSlug),
+      limit(1)
+    );
+    const slugSnap = await getDocs(slugQuery);
+    if (!slugSnap.empty) {
+      const first = slugSnap.docs[0];
+      return { id: first.id, ...(first.data() as Product) };
+    }
+
+    // 3. Fallback: match slugified product title across catalog
+    const allSnap = await getDocs(collection(db, 'shop_products'));
+    for (const d of allSnap.docs) {
+      const data = d.data() as Product;
+      if (data.title && slugifyProduct(data.title) === idOrSlug) {
+        return { id: d.id, ...data };
+      }
     }
   } catch (err) {
     console.error("Error fetching product data:", err);
@@ -35,7 +63,14 @@ async function getProductData(id: string): Promise<Product | null> {
 export async function generateStaticParams() {
   try {
     const snap = await getDocs(collection(db, 'shop_products'));
-    return snap.docs.map(doc => ({ id: doc.id }));
+    const params: { id: string }[] = [];
+    snap.docs.forEach((d) => {
+      const data = d.data() as Product;
+      if (data.slug) params.push({ id: data.slug });
+      else if (data.title) params.push({ id: slugifyProduct(data.title) });
+      params.push({ id: d.id });
+    });
+    return params;
   } catch (err) {
     console.error("Error in generateStaticParams:", err);
     return [];
@@ -185,6 +220,30 @@ export default async function ProductDetailPage(
                   <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
                     {product.details}
                   </p>
+                </div>
+
+                {/* Order Now Actions */}
+                <div className="border-t border-gray-150 pt-5 flex flex-wrap items-center gap-3">
+                  <a
+                    href={`https://wa.me/9779766866032?text=${encodeURIComponent(
+                      `Hello BolteK, I want to order:\nProduct: ${product.title}${
+                        product.sku ? `\nSKU: ${product.sku}` : ''
+                      }${product.price ? `\nListed Price: ${product.price}` : ''}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-sm font-bold shadow-sm transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>Order Now on WhatsApp</span>
+                  </a>
+                  <a
+                    href="tel:+9779766866032"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#6B1724] hover:bg-[#5A121E] text-white text-sm font-semibold transition-colors"
+                  >
+                    <Phone className="w-4 h-4" />
+                    <span>Call +977-9766866032</span>
+                  </a>
                 </div>
               </div>
 

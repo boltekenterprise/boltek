@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { collection, getDocs, query, orderBy } from 'firebase/firestore';
 import { db } from "@/lib/firebase";
 import ShopPage from "@/admin-pages/ShopPage";
@@ -12,31 +13,42 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://boltekenterprise.com/shop' }
 };
 
-interface Product {
+export interface ShopProduct {
   id: string;
+  slug?: string;
+  sku?: string;
   title: string;
   category: string;
+  subcategory?: string;
   price?: string;
+  brand?: string;
   image: string;
   details: string;
+  keywords?: string;
+  publishStatus?: string;
 }
 
-async function getProducts() {
+async function getProducts(): Promise<ShopProduct[]> {
   try {
     const q = query(collection(db, 'shop_products'), orderBy('createdAt', 'desc'));
     const querySnapshot = await getDocs(q);
-    const data = querySnapshot.docs.map(docSnap => {
+    return querySnapshot.docs.map(docSnap => {
       const p = docSnap.data();
       return {
         id: docSnap.id,
+        slug: p.slug || '',
+        sku: p.sku || '',
         title: p.title || '',
-        category: p.category || '',
+        category: p.category || 'Other',
+        subcategory: p.subcategory || '',
         price: p.price || '',
+        brand: p.brand || '',
         image: p.image || '',
         details: p.details || '',
-      } as Product;
+        keywords: p.keywords || '',
+        publishStatus: p.publishStatus || '',
+      };
     });
-    return data;
   } catch (err) {
     console.error("Error fetching products server-side:", err);
     return [];
@@ -45,5 +57,9 @@ async function getProducts() {
 
 export default async function Page() {
   const products = await getProducts();
-  return <ShopPage initialProducts={products} />;
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-ivory" />}>
+      <ShopPage initialProducts={products} />
+    </Suspense>
+  );
 }

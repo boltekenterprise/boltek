@@ -32,12 +32,15 @@ import {
   CheckCircle2,
   FolderEdit,
 } from 'lucide-react';
+import { MAIN_CATEGORY_NAMES, getSubcategoriesFor, slugifyProduct } from '../lib/shopCategories';
 
 interface Product {
   id: string;
+  slug?: string;
   sku?: string;
   title: string;
   category: string;
+  subcategory?: string;
   price?: string;
   brand?: string;
   image: string;
@@ -50,19 +53,13 @@ interface Product {
   createdAt?: unknown;
 }
 
-const DEFAULT_CATEGORIES = [
-  'Fire Extinguishers',
-  'Signages',
-  'Alarms & Detectors',
-  'Hose Reels & Valves',
-  'Safety Gear',
-  'Other',
-];
+const DEFAULT_CATEGORIES = MAIN_CATEGORY_NAMES;
 
 const EXCEL_HEADERS = [
   'SKU',
   'Product Title *',
   'Category *',
+  'Sub-category',
   'MRP (NPR)',
   'Brand',
   'Image File Name',
@@ -116,7 +113,8 @@ export default function ProductManager() {
   const [form, setForm] = useState({
     sku: '',
     title: '',
-    category: 'Fire Extinguishers',
+    category: DEFAULT_CATEGORIES[0],
+    subcategory: '',
     price: '',
     brand: '',
     details: '',
@@ -170,7 +168,8 @@ export default function ProductManager() {
     setForm({
       sku: '',
       title: '',
-      category: 'Fire Extinguishers',
+      category: DEFAULT_CATEGORIES[0],
+      subcategory: '',
       price: '',
       brand: '',
       details: '',
@@ -191,6 +190,7 @@ export default function ProductManager() {
       sku: product.sku || '',
       title: product.title,
       category: product.category,
+      subcategory: product.subcategory || '',
       price: product.price || '',
       brand: product.brand || '',
       details: product.details || '',
@@ -254,8 +254,10 @@ export default function ProductManager() {
 
       const productData = {
         sku: form.sku.trim(),
+        slug: slugifyProduct(form.title),
         title: form.title.trim(),
         category: form.category.trim(),
+        subcategory: form.subcategory.trim(),
         price: form.price.trim(),
         brand: form.brand.trim(),
         details: form.details.trim(),
@@ -369,13 +371,15 @@ export default function ProductManager() {
   const handleDownloadSampleExcel = () => {
     const wb = XLSX.utils.book_new();
     DEFAULT_CATEGORIES.forEach((cat, idx) => {
+      const subs = getSubcategoriesFor(cat);
       const sampleRow = [
-        `BLT-SAMPLE-0${idx + 1}`,
+        `BLT-SAMPLE-${String(idx + 1).padStart(2, '0')}`,
         `Sample ${cat} Product`,
         cat,
+        subs[0] || '',
         'Price on request',
         'BolteK',
-        `BLT-SAMPLE-0${idx + 1}.jpg`,
+        `BLT-SAMPLE-${String(idx + 1).padStart(2, '0')}.jpg`,
         `Brief overview for Sample ${cat} Product.`,
         'Spec 1: Value\nSpec 2: Value',
         '1. Follow standard operating procedure.\n2. Inspect monthly.',
@@ -409,6 +413,7 @@ export default function ProductManager() {
         p.sku || '',
         p.title || '',
         p.category || cat,
+        p.subcategory || '',
         p.price || '',
         p.brand || '',
         p.image || '',
@@ -506,6 +511,7 @@ export default function ProductManager() {
 
           const sku = getCol('sku');
           const category = getCol('category') || sheetName.trim() || 'Other';
+          const subcategory = getCol('sub-category', 'subcategory', 'sub category');
           const price = getCol('mrp', 'price');
           const brand = getCol('brand');
           const rawImage = getCol('image file name', 'image');
@@ -544,8 +550,10 @@ export default function ProductManager() {
 
           parsedItems.push({
             sku,
+            slug: slugifyProduct(title),
             title,
             category,
+            subcategory,
             price,
             brand,
             image,
@@ -885,20 +893,36 @@ export default function ProductManager() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Category *</label>
               <input
                 list="product-category-options"
                 required
                 value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                onChange={(e) => setForm({ ...form, category: e.target.value, subcategory: '' })}
                 className="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-flame-500 focus:border-flame-500"
                 placeholder="Select or type category..."
               />
               <datalist id="product-category-options">
                 {allCategories.map((cat) => (
                   <option key={cat} value={cat} />
+                ))}
+              </datalist>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Sub-category</label>
+              <input
+                list="product-subcategory-options"
+                value={form.subcategory}
+                onChange={(e) => setForm({ ...form, subcategory: e.target.value })}
+                className="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-flame-500 focus:border-flame-500"
+                placeholder="Select or type sub-category..."
+              />
+              <datalist id="product-subcategory-options">
+                {getSubcategoriesFor(form.category).map((sub) => (
+                  <option key={sub} value={sub} />
                 ))}
               </datalist>
             </div>
