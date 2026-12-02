@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { db } from '../lib/firebase';
 import { collection, getDocs, query, orderBy } from 'firebase/firestore';
 import {
@@ -47,6 +47,7 @@ function parseNumericPrice(price?: string): number | null {
 
 export default function ShopPage({ initialProducts }: ShopPageProps) {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const [products, setProducts] = useState<Product[]>(initialProducts || []);
   const [loading, setLoading] = useState(!initialProducts);
 
@@ -434,7 +435,8 @@ export default function ShopPage({ initialProducts }: ShopPageProps) {
                       return (
                         <article
                           key={product.id}
-                          className="bg-white rounded-2xl border border-ivory-300 shadow-xs hover:shadow-md hover:border-burgundy-300 transition-all flex flex-col overflow-hidden group"
+                          onClick={() => router.push(productHref)}
+                          className="cursor-pointer bg-white rounded-2xl border border-ivory-300 shadow-xs hover:shadow-md hover:border-burgundy-300 transition-all flex flex-col overflow-hidden group"
                         >
                           <Link href={productHref} className="relative h-52 bg-ivory-50 overflow-hidden block">
                             <img
@@ -481,6 +483,7 @@ export default function ShopPage({ initialProducts }: ShopPageProps) {
                               <div className="grid grid-cols-2 gap-2">
                                 <Link
                                   href={productHref}
+                                  onClick={(e) => e.stopPropagation()}
                                   className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-ivory-100 hover:bg-ivory-200 text-burgundy-900 text-xs font-semibold transition-colors"
                                 >
                                   <Eye className="w-3.5 h-3.5" />
@@ -490,6 +493,7 @@ export default function ShopPage({ initialProducts }: ShopPageProps) {
                                   href={`https://wa.me/9779766866032?text=${waText}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
+                                  onClick={(e) => e.stopPropagation()}
                                   className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-semibold transition-colors"
                                 >
                                   <MessageCircle className="w-3.5 h-3.5" />

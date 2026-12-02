@@ -107,6 +107,8 @@ export default function ProductManager() {
   const [statusMessage, setStatusMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [renameCategoryValue, setRenameCategoryValue] = useState('');
   const [showRenameCategory, setShowRenameCategory] = useState(false);
+  const [customCategoryMode, setCustomCategoryMode] = useState(false);
+  const [customSubcategoryMode, setCustomSubcategoryMode] = useState(false);
 
   const excelInputRef = useRef<HTMLInputElement>(null);
 
@@ -134,6 +136,18 @@ export default function ProductManager() {
     });
     return Array.from(set);
   }, [products]);
+
+  const getMergedSubcategoriesFor = useCallback(
+    (category: string) => {
+      const configured = getSubcategoriesFor(category);
+      const fromData = products
+        .filter((p) => p.category === category && p.subcategory)
+        .map((p) => (p.subcategory || '').trim())
+        .filter(Boolean);
+      return Array.from(new Set([...configured, ...fromData]));
+    },
+    [products]
+  );
 
   const fetchProducts = useCallback(async () => {
     try {
@@ -164,6 +178,38 @@ export default function ProductManager() {
     }
   };
 
+  const handleImagePaste = (e: React.ClipboardEvent) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (item.type.startsWith('image/')) {
+        const blob = item.getAsFile();
+        if (blob) {
+          e.preventDefault();
+          const ext = item.type.split('/')[1] || 'png';
+          const pastedFile = new File([blob], `pasted_${Date.now()}.${ext}`, {
+            type: item.type,
+          });
+          setImageMode('upload');
+          setForm((prev) => ({ ...prev, imageFile: pastedFile }));
+          setStatusMessage({
+            text: `Pasted image "${pastedFile.name}" ready to upload.`,
+            type: 'success',
+          });
+          break;
+        }
+      }
+    }
+  };
+
+  const pastedPreviewUrl = useMemo(() => {
+    if (imageMode === 'upload' && form.imageFile) {
+      return URL.createObjectURL(form.imageFile);
+    }
+    return form.imageUrl || '';
+  }, [imageMode, form.imageFile, form.imageUrl]);
+
   const resetForm = () => {
     setForm({
       sku: '',
@@ -183,6 +229,8 @@ export default function ProductManager() {
     });
     setEditingId(null);
     setUploadProgress(0);
+    setCustomCategoryMode(false);
+    setCustomSubcategoryMode(false);
   };
 
   const handleEdit = useCallback((product: Product) => {
@@ -204,6 +252,8 @@ export default function ProductManager() {
     });
     setImageMode('url');
     setEditingId(product.id);
+    setCustomCategoryMode(false);
+    setCustomSubcategoryMode(false);
     setShowForm(true);
   }, []);
 
@@ -213,6 +263,20 @@ export default function ProductManager() {
     if (!form.title || !form.category || !form.details) {
       alert('Please fill in required fields (Title, Category, Details)');
       return;
+    }
+
+    const trimmedSku = form.sku.trim();
+    if (trimmedSku) {
+      const duplicate = products.find(
+        (p) => p.id !== editingId && (p.sku || '').trim().toLowerCase() === trimmedSku.toLowerCase()
+      );
+      if (duplicate) {
+        setStatusMessage({
+          text: `Duplicate SKU "${trimmedSku}" is already used by "${duplicate.title}". Please use a unique SKU.`,
+          type: 'error',
+        });
+        return;
+      }
     }
 
     let finalImageUrl = form.imageUrl;
@@ -310,9 +374,98 @@ export default function ProductManager() {
     [fetchProducts]
   );
 
+  // Quick inline SKU update for a single product (blocks duplicates)
+  const handleQuickSkuChange = useCallback(
+    async (productId: string, newSku: string) => {
+      const trimmed = newSku.trim();
+      if (trimmed) {
+        const conflict = products.find(
+          (p) => p.id !== productId && (p.sku || '').trim().toLowerCase() === trimmed.toLowerCase()
+        );
+        if (conflict) {
+          setStatusMessage({
+            text: `Duplicate SKU "${trimmed}" is already assigned to "${conflict.title}".`,
+            type: 'error',
+          });
+          return;
+        }
+      }
+      try {
+        await updateDoc(doc(db, 'shop_products', productId), {
+          sku: trimmed,
+          updatedAt: serverTimestamp(),
+        });
+        setProducts((prev) =>
+          prev.map((p) => (p.id === productId ? { ...p, sku: trimmed } : p))
+        );
+        setStatusMessage({
+          text: trimmed ? `Assigned SKU "${trimmed}".` : 'Cleared SKU.',
+          type: 'success',
+        });
+      } catch (err) {
+        console.error('Error updating SKU:', err);
+        setStatusMessage({ text: 'Failed to update SKU.', type: 'error' });
+      }
+    },
+    [products]
+  );
+
+  // Auto-assign SKUs for products without one (skips any existing SKUs)
+  const handleAutoAssignSkus = async () => {
+    const missing = products.filter((p) => !p.sku || !p.sku.trim());
+    if (missing.length === 0) {
+      setStatusMessage({ text: 'All products already have an SKU assigned.', type: 'success' });
+      return;
+    }
+
+    const usedSkus = new Set(
+      products.map((p) => (p.sku || '').trim().toLowerCase()).filter(Boolean)
+    );
+
+    try {
+      setExcelBusy(true);
+      let seq = 1;
+      for (let i = 0; i < missing.length; i += 400) {
+        const batch = writeBatch(db);
+        missing.slice(i, i + 400).forEach((p) => {
+          const prefix =
+            (p.category || 'GEN')
+              .replace(/[^a-zA-Z]/g, '')
+              .slice(0, 3)
+              .toUpperCase() || 'GEN';
+          let candidate = `BLT-${prefix}-${String(seq++).padStart(3, '0')}`;
+          while (usedSkus.has(candidate.toLowerCase())) {
+            candidate = `BLT-${prefix}-${String(seq++).padStart(3, '0')}`;
+          }
+          usedSkus.add(candidate.toLowerCase());
+          batch.update(doc(db, 'shop_products', p.id), {
+            sku: candidate,
+            updatedAt: serverTimestamp(),
+          });
+        });
+        await batch.commit();
+      }
+      setStatusMessage({
+        text: `Auto-assigned unique SKUs to ${missing.length} products.`,
+        type: 'success',
+      });
+      fetchProducts();
+    } catch (err) {
+      console.error('Error auto-assigning SKUs:', err);
+      setStatusMessage({ text: 'Failed to auto-assign SKUs.', type: 'error' });
+    } finally {
+      setExcelBusy(false);
+    }
+  };
+
   // Quick inline category update for a single product
   const handleQuickCategoryChange = useCallback(
     async (productId: string, newCategory: string) => {
+      if (newCategory === '__NEW__') {
+        const entered = window.prompt('Enter new category name:');
+        if (!entered || !entered.trim()) return;
+        newCategory = entered.trim();
+      }
       try {
         await updateDoc(doc(db, 'shop_products', productId), {
           category: newCategory,
@@ -325,6 +478,34 @@ export default function ProductManager() {
       } catch (err) {
         console.error('Error updating category:', err);
         setStatusMessage({ text: 'Failed to update category.', type: 'error' });
+      }
+    },
+    []
+  );
+
+  // Quick inline sub-category update for a single product
+  const handleQuickSubcategoryChange = useCallback(
+    async (productId: string, newSubcategory: string) => {
+      if (newSubcategory === '__NEW__') {
+        const entered = window.prompt('Enter new sub-category name:');
+        if (!entered || !entered.trim()) return;
+        newSubcategory = entered.trim();
+      }
+      try {
+        await updateDoc(doc(db, 'shop_products', productId), {
+          subcategory: newSubcategory,
+          updatedAt: serverTimestamp(),
+        });
+        setProducts((prev) =>
+          prev.map((p) => (p.id === productId ? { ...p, subcategory: newSubcategory } : p))
+        );
+        setStatusMessage({
+          text: newSubcategory ? `Assigned sub-category "${newSubcategory}".` : 'Cleared sub-category.',
+          type: 'success',
+        });
+      } catch (err) {
+        console.error('Error updating sub-category:', err);
+        setStatusMessage({ text: 'Failed to update sub-category.', type: 'error' });
       }
     },
     []
@@ -674,8 +855,25 @@ export default function ProductManager() {
     return products.filter((p) => p.category === selectedCategory);
   }, [products, selectedCategory]);
 
+  // Track any duplicate SKUs currently in the catalog for visual warning
+  const duplicateSkuSet = useMemo(() => {
+    const counts = new Map<string, number>();
+    products.forEach((p) => {
+      const s = (p.sku || '').trim().toLowerCase();
+      if (s) counts.set(s, (counts.get(s) || 0) + 1);
+    });
+    const dupes = new Set<string>();
+    counts.forEach((cnt, s) => {
+      if (cnt > 1) dupes.add(s);
+    });
+    return dupes;
+  }, [products]);
+
   const renderedProducts = useMemo(() => {
-    return filteredProducts.map((product) => (
+    return filteredProducts.map((product) => {
+      const isDuplicateSku =
+        !!product.sku && duplicateSkuSet.has(product.sku.trim().toLowerCase());
+      return (
       <tr key={product.id} className="hover:bg-gray-50/50">
         <td className="py-3 px-4">
           <img
@@ -685,31 +883,71 @@ export default function ProductManager() {
           />
         </td>
         <td className="py-3 px-4">
-          <div className="flex items-center gap-2">
-            {product.sku && (
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">
-                {product.sku}
-              </span>
-            )}
-            <span className="font-bold text-gray-900">{product.title}</span>
-          </div>
+          <input
+            type="text"
+            key={`${product.id}-${product.sku || ''}`}
+            defaultValue={product.sku || ''}
+            placeholder="Assign SKU..."
+            aria-label={`SKU for ${product.title}`}
+            onBlur={(e) => {
+              if (e.target.value.trim() !== (product.sku || '').trim()) {
+                handleQuickSkuChange(product.id, e.target.value);
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.currentTarget.blur();
+              }
+            }}
+            className={`w-28 text-xs font-mono px-2 py-1 rounded border focus:bg-white focus:outline-none focus:ring-2 focus:ring-flame-500 ${
+              isDuplicateSku
+                ? 'border-red-400 bg-red-50 text-red-700'
+                : 'border-gray-200 bg-gray-50'
+            }`}
+          />
+          {isDuplicateSku && (
+            <span className="block text-[10px] font-semibold text-red-600 mt-0.5">
+              Duplicate SKU
+            </span>
+          )}
+        </td>
+        <td className="py-3 px-4">
+          <span className="font-bold text-gray-900 block">{product.title}</span>
           <span className="text-xs text-gray-500 line-clamp-1 max-w-sm mt-0.5 block">
             {product.details}
           </span>
         </td>
         <td className="py-3 px-4">
-          <select
-            value={product.category}
-            onChange={(e) => handleQuickCategoryChange(product.id, e.target.value)}
-            aria-label={`Category for ${product.title}`}
-            className="text-xs font-semibold rounded-full bg-gray-100 text-gray-700 px-2.5 py-1 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-flame-500"
-          >
-            {allCategories.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
+          <div className="flex flex-col gap-1.5">
+            <select
+              value={product.category}
+              onChange={(e) => handleQuickCategoryChange(product.id, e.target.value)}
+              aria-label={`Category for ${product.title}`}
+              className="text-xs font-semibold rounded-lg bg-gray-100 text-gray-700 px-2.5 py-1 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-flame-500"
+            >
+              {allCategories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+              <option value="__NEW__">+ Add New Category...</option>
+            </select>
+
+            <select
+              value={product.subcategory || ''}
+              onChange={(e) => handleQuickSubcategoryChange(product.id, e.target.value)}
+              aria-label={`Sub-category for ${product.title}`}
+              className="text-[11px] font-medium rounded-lg bg-white text-gray-600 px-2.5 py-1 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-flame-500"
+            >
+              <option value="">Sub-category: (None)</option>
+              {getMergedSubcategoriesFor(product.category).map((sub) => (
+                <option key={sub} value={sub}>
+                  {sub}
+                </option>
+              ))}
+              <option value="__NEW__">+ Add New Sub-category...</option>
+            </select>
+          </div>
         </td>
         <td className="py-3 px-4 font-medium text-gray-900">
           {product.price || <span className="text-gray-400 text-xs italic">Not Set</span>}
@@ -730,11 +968,12 @@ export default function ProductManager() {
             >
               <Trash2 className="w-4 h-4" />
             </button>
-          </div>
-        </td>
-      </tr>
-    ));
-  }, [filteredProducts, allCategories, handleEdit, handleDelete, handleQuickCategoryChange]);
+            </div>
+          </td>
+        </tr>
+      );
+    });
+  }, [filteredProducts, allCategories, duplicateSkuSet, getMergedSubcategoriesFor, handleEdit, handleDelete, handleQuickCategoryChange, handleQuickSubcategoryChange, handleQuickSkuChange]);
 
   return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 admin-theme space-y-6">
@@ -819,6 +1058,15 @@ export default function ProductManager() {
           <button
             type="button"
             disabled={excelBusy}
+            onClick={handleAutoAssignSkus}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-xs font-semibold transition-colors disabled:opacity-50"
+          >
+            <span>Auto-Assign SKUs</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={excelBusy}
             onClick={() => excelInputRef.current?.click()}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold transition-colors disabled:opacity-50"
           >
@@ -850,12 +1098,38 @@ export default function ProductManager() {
         </div>
       )}
 
-      {/* Add / Edit Single Product Form */}
+      {/* Add / Edit Single Product Modal Pop-up */}
       {showForm && (
-        <form onSubmit={handleSubmit} className="bg-gray-50 rounded-xl p-6 border border-gray-200 space-y-5">
-          <h3 className="text-lg font-bold text-gray-900 mb-2">
-            {editingId ? 'Edit Product' : 'Add New Product'}
-          </h3>
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => {
+            resetForm();
+            setShowForm(false);
+          }}
+        >
+          <div
+            className="bg-white rounded-2xl border border-gray-200 shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+            onPaste={handleImagePaste}
+          >
+            <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+              <h3 className="text-lg font-bold text-gray-900">
+                {editingId ? `Edit Product${form.title ? `: ${form.title}` : ''}` : 'Add New Product'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  resetForm();
+                  setShowForm(false);
+                }}
+                aria-label="Close modal"
+                className="w-8 h-8 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center text-lg font-bold"
+              >
+                &times;
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="p-6 space-y-5">
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
@@ -896,35 +1170,80 @@ export default function ProductManager() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Category *</label>
-              <input
-                list="product-category-options"
-                required
-                value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value, subcategory: '' })}
-                className="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-flame-500 focus:border-flame-500"
-                placeholder="Select or type category..."
-              />
-              <datalist id="product-category-options">
+              <select
+                value={customCategoryMode ? '__NEW__' : allCategories.includes(form.category) ? form.category : '__NEW__'}
+                onChange={(e) => {
+                  if (e.target.value === '__NEW__') {
+                    setCustomCategoryMode(true);
+                    setForm({ ...form, category: '', subcategory: '' });
+                  } else {
+                    setCustomCategoryMode(false);
+                    setCustomSubcategoryMode(false);
+                    setForm({ ...form, category: e.target.value, subcategory: '' });
+                  }
+                }}
+                className="w-full border border-gray-300 rounded-lg p-2 text-sm bg-white focus:ring-flame-500 focus:border-flame-500"
+              >
                 {allCategories.map((cat) => (
-                  <option key={cat} value={cat} />
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
                 ))}
-              </datalist>
+                <option value="__NEW__">+ Add New Category...</option>
+              </select>
+              {(customCategoryMode || !allCategories.includes(form.category)) && (
+                <input
+                  type="text"
+                  required
+                  value={form.category}
+                  onChange={(e) => setForm({ ...form, category: e.target.value })}
+                  className="mt-2 w-full border border-flame-300 rounded-lg p-2 text-sm focus:ring-flame-500 focus:border-flame-500"
+                  placeholder="Enter new category name..."
+                />
+              )}
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Sub-category</label>
-              <input
-                list="product-subcategory-options"
-                value={form.subcategory}
-                onChange={(e) => setForm({ ...form, subcategory: e.target.value })}
-                className="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-flame-500 focus:border-flame-500"
-                placeholder="Select or type sub-category..."
-              />
-              <datalist id="product-subcategory-options">
-                {getSubcategoriesFor(form.category).map((sub) => (
-                  <option key={sub} value={sub} />
-                ))}
-              </datalist>
+              {(() => {
+                const subOptions = getMergedSubcategoriesFor(form.category);
+                const isCustomSub =
+                  customSubcategoryMode || (form.subcategory !== '' && !subOptions.includes(form.subcategory));
+                return (
+                  <>
+                    <select
+                      value={isCustomSub ? '__NEW__' : form.subcategory}
+                      onChange={(e) => {
+                        if (e.target.value === '__NEW__') {
+                          setCustomSubcategoryMode(true);
+                          setForm({ ...form, subcategory: '' });
+                        } else {
+                          setCustomSubcategoryMode(false);
+                          setForm({ ...form, subcategory: e.target.value });
+                        }
+                      }}
+                      className="w-full border border-gray-300 rounded-lg p-2 text-sm bg-white focus:ring-flame-500 focus:border-flame-500"
+                    >
+                      <option value="">(None)</option>
+                      {subOptions.map((sub) => (
+                        <option key={sub} value={sub}>
+                          {sub}
+                        </option>
+                      ))}
+                      <option value="__NEW__">+ Add New Sub-category...</option>
+                    </select>
+                    {isCustomSub && (
+                      <input
+                        type="text"
+                        value={form.subcategory}
+                        onChange={(e) => setForm({ ...form, subcategory: e.target.value })}
+                        className="mt-2 w-full border border-flame-300 rounded-lg p-2 text-sm focus:ring-flame-500 focus:border-flame-500"
+                        placeholder="Enter new sub-category name..."
+                      />
+                    )}
+                  </>
+                );
+              })()}
             </div>
 
             <div>
@@ -970,13 +1289,34 @@ export default function ProductManager() {
             </div>
 
             {imageMode === 'upload' ? (
-              <div>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileChange}
-                  className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-flame-50 file:text-flame-700 hover:file:bg-flame-100"
-                />
+              <div className="space-y-3">
+                <div
+                  tabIndex={0}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const dropped = e.dataTransfer.files?.[0];
+                    if (dropped && dropped.type.startsWith('image/')) {
+                      setForm((prev) => ({ ...prev, imageFile: dropped }));
+                    }
+                  }}
+                  className="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center bg-gray-50 hover:border-flame-400 transition-colors focus:outline-none focus:ring-2 focus:ring-flame-500"
+                >
+                  <p className="text-xs font-semibold text-gray-700 mb-2">
+                    Paste an image anywhere here (<kbd className="px-1.5 py-0.5 bg-white border rounded text-[10px]">Ctrl+V</kbd>), drag &amp; drop, or choose a file:
+                  </p>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-flame-50 file:text-flame-700 hover:file:bg-flame-100"
+                  />
+                  {form.imageFile && (
+                    <p className="mt-2 text-xs text-emerald-700 font-semibold">
+                      Selected: {form.imageFile.name}
+                    </p>
+                  )}
+                </div>
                 {uploadProgress > 0 && (
                   <div className="mt-2 w-full bg-gray-200 rounded-full h-1.5">
                     <div
@@ -996,6 +1336,17 @@ export default function ProductManager() {
                   className="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-flame-500 focus:border-flame-500"
                   placeholder="https://... or /images/shop/BLT-EXT-R01.jpg"
                 />
+              </div>
+            )}
+
+            {pastedPreviewUrl && (
+              <div className="mt-3 flex items-center gap-3 p-2.5 rounded-xl bg-gray-50 border border-gray-200 w-fit">
+                <img
+                  src={pastedPreviewUrl}
+                  alt="Preview"
+                  className="w-16 h-16 rounded-lg object-cover border border-gray-200"
+                />
+                <span className="text-xs text-gray-600 font-medium">Live Image Preview</span>
               </div>
             )}
           </div>
@@ -1063,13 +1414,18 @@ export default function ProductManager() {
             </button>
             <button
               type="button"
-              onClick={resetForm}
+              onClick={() => {
+                resetForm();
+                setShowForm(false);
+              }}
               className="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2.5 px-4 rounded-lg text-sm transition-colors"
             >
-              Reset
+              Cancel
             </button>
           </div>
         </form>
+          </div>
+        </div>
       )}
 
       {/* Category Filter Tabs & Bulk Rename */}
@@ -1170,6 +1526,7 @@ export default function ProductManager() {
             <thead>
               <tr className="border-b border-gray-200 bg-gray-50">
                 <th className="py-3 px-4 font-semibold text-gray-700">Image</th>
+                <th className="py-3 px-4 font-semibold text-gray-700">SKU</th>
                 <th className="py-3 px-4 font-semibold text-gray-700">Product details</th>
                 <th className="py-3 px-4 font-semibold text-gray-700">Category</th>
                 <th className="py-3 px-4 font-semibold text-gray-700">Price</th>
