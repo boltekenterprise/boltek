@@ -21,7 +21,7 @@ const TOOLS = [
   {
     title: "Fire Risk Assessment",
     href: "/tools/fire-risk-assessment",
-    description: "Interactive 8-point building risk audit with instant risk score and action priorities.",
+    description: "Complete a five-step site inspection, document fire safety findings, assign corrective actions, and download a client-ready PDF.",
     icon: ShieldAlert,
   },
   {
