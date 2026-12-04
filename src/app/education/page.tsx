@@ -15,19 +15,19 @@ import RelatedResources from "@/components/RelatedResources";
 const EDUCATION_SECTIONS = [
   {
     title: "Boltekpedia",
-    href: "/education/boltekpedia",
+    href: "/boltekpedia",
     description: "Fire safety A–Z glossary and clear explainers for equipment, codes, and techniques.",
     icon: BookOpen,
   },
   {
     title: "Blogs",
-    href: "/education/blogs",
+    href: "/blogs",
     description: "Practical fire safety articles, how-to guides, and expert insights.",
     icon: FileText,
   },
   {
     title: "Resources & Downloads",
-    href: "/education/resources",
+    href: "/resources",
     description: "Download fire safety checklists, templates, and other PDF resources.",
     icon: Download,
   },

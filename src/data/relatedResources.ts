@@ -20,7 +20,7 @@ const RESOURCE_GROUPS: ResourceGroup[] = [
     links: [
       {
         kind: 'blog',
-        href: '/education/blogs/ev-charging-station-fire-safety-nepal',
+        href: '/blogs/ev-charging-station-fire-safety-nepal',
         label: 'EV charging station fire safety guide in Nepal',
         description: 'Learn about charging-area planning, battery fire risks, and emergency readiness.',
       },
@@ -49,7 +49,7 @@ const RESOURCE_GROUPS: ResourceGroup[] = [
     links: [
       {
         kind: 'blog',
-        href: '/education/fire-hydrant-system-nepal',
+        href: '/blogs/fire-hydrant-system-nepal',
         label: 'Fire hydrant system in Nepal',
         description: 'Read about hydrant layouts, pump sizing, and maintenance considerations.',
       },
@@ -78,7 +78,7 @@ const RESOURCE_GROUPS: ResourceGroup[] = [
     links: [
       {
         kind: 'blog',
-        href: '/education/fire-alarm-system-nepal',
+        href: '/blogs/fire-alarm-system-nepal',
         label: 'Fire alarm systems in Nepal',
         description: 'Compare alarm system types and installation considerations.',
       },
@@ -107,7 +107,7 @@ const RESOURCE_GROUPS: ResourceGroup[] = [
     links: [
       {
         kind: 'blog',
-        href: '/education/sprinkler-system-nepal',
+        href: '/blogs/sprinkler-system-nepal',
         label: 'Fire sprinkler system in Nepal',
         description: 'Learn about sprinkler types, design factors, and code considerations.',
       },
@@ -136,7 +136,7 @@ const RESOURCE_GROUPS: ResourceGroup[] = [
     links: [
       {
         kind: 'blog',
-        href: '/education/blogs/choosing-right-fire-extinguisher-nepal',
+        href: '/blogs/choosing-right-fire-extinguisher-nepal',
         label: 'Choosing the right fire extinguisher in Nepal',
         description: 'Compare extinguisher types and where they may be suitable.',
       },
@@ -166,7 +166,7 @@ const RESOURCE_GROUPS: ResourceGroup[] = [
     links: [
       {
         kind: 'blog',
-        href: '/education/blogs/why-amc-matters-for-factories',
+        href: '/blogs/why-amc-matters-for-factories',
         label: 'Why fire safety AMC matters for factories',
         description: 'Learn how planned inspections support system readiness.',
       },
@@ -195,7 +195,7 @@ const RESOURCE_GROUPS: ResourceGroup[] = [
     links: [
       {
         kind: 'blog',
-        href: '/education/blogs/how-to-run-office-fire-drill',
+        href: '/blogs/how-to-run-office-fire-drill',
         label: 'How to run an office fire evacuation drill',
         description: 'Plan roles, practice evacuation, and record lessons learned.',
       },
@@ -224,7 +224,7 @@ const RESOURCE_GROUPS: ResourceGroup[] = [
     links: [
       {
         kind: 'blog',
-        href: '/education/blogs/nepal-building-code-fire-safety-guide',
+        href: '/blogs/nepal-building-code-fire-safety-guide',
         label: 'Nepal Building Code fire safety guide',
         description: 'Review an overview of fire-safety provisions and planning steps.',
       },
@@ -253,7 +253,7 @@ const RESOURCE_GROUPS: ResourceGroup[] = [
     links: [
       {
         kind: 'blog',
-        href: '/education/fire-suppression-system-nepal',
+        href: '/blogs/fire-suppression-system-nepal',
         label: 'Fire suppression systems in Nepal',
         description: 'Explore suppression approaches for kitchens and special hazards.',
       },
@@ -282,7 +282,7 @@ const RESOURCE_GROUPS: ResourceGroup[] = [
     links: [
       {
         kind: 'blog',
-        href: '/education/blogs/nepal-building-code-fire-safety-guide',
+        href: '/blogs/nepal-building-code-fire-safety-guide',
         label: 'Nepal Building Code fire safety guide',
         description: 'Read about fire-safety planning for buildings in Nepal.',
       },
@@ -311,7 +311,7 @@ const RESOURCE_GROUPS: ResourceGroup[] = [
 const GENERAL_RESOURCES: RelatedResourceLink[] = [
   {
     kind: 'blog',
-    href: '/education/blogs',
+    href: '/blogs',
     label: 'Fire safety blogs for Nepal',
     description: 'Browse practical fire-safety advice, guides, and articles.',
   },

@@ -1,4 +1,4 @@
-import { collection, query, where, getDocs } from 'firebase/firestore';
+import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
 import { db } from "@/lib/firebase";
 import { hardcodedBlogs } from "@/lib/hardcodedBlogs";
 import Navbar from "@/components/Navbar";
@@ -36,7 +36,27 @@ async function getBlogData(slug: string): Promise<Blog | null> {
       return {
         id: d.id,
         title: data.title || '',
-        slug: data.slug || '',
+        slug: typeof data.slug === 'string' && data.slug.trim() ? data.slug.trim() : d.id,
+        category: data.category || '',
+        excerpt: data.excerpt || '',
+        content: data.content || '',
+        tags: Array.isArray(data.tags)
+          ? data.tags.filter((tag): tag is string => typeof tag === 'string' && tag.trim().length > 0)
+          : typeof data.tags === 'string'
+            ? data.tags.split(',').map((tag: string) => tag.trim()).filter(Boolean)
+            : [],
+        image: data.image || '',
+        createdAt: data.createdAt ? { seconds: data.createdAt.seconds } : undefined,
+      } as Blog;
+    }
+
+    const docSnap = await getDoc(doc(db, 'blogs', slug));
+    if (docSnap.exists()) {
+      const data = docSnap.data();
+      return {
+        id: docSnap.id,
+        title: data.title || '',
+        slug: typeof data.slug === 'string' && data.slug.trim() ? data.slug.trim() : docSnap.id,
         category: data.category || '',
         excerpt: data.excerpt || '',
         content: data.content || '',
@@ -88,11 +108,11 @@ export async function generateMetadata(
     description: blog.excerpt || blog.title,
     keywords,
     alternates: {
-      canonical: `https://boltekenterprise.com.np/education/${params.slug}`,
+      canonical: `https://boltekenterprise.com.np/blogs/${params.slug}`,
     },
     openGraph: {
       type: "article",
-      url: `https://boltekenterprise.com.np/education/${params.slug}`,
+      url: `https://boltekenterprise.com.np/blogs/${params.slug}`,
       title: `${blog.title} | BolteK Enterprise`,
       description: blog.excerpt || blog.title,
     },
@@ -229,7 +249,7 @@ export default async function BlogDetailPage(
 ) {
   const params = await props.params;
   const blog = await getBlogData(params.slug);
-  const canonicalUrl = `https://boltekenterprise.com.np/education/${params.slug}`;
+  const canonicalUrl = `https://boltekenterprise.com.np/blogs/${params.slug}`;
   const wordCount = ((blog?.content || '') + ' ' + (blog?.excerpt || ''))
     .trim()
     .split(/\s+/)
@@ -283,7 +303,7 @@ export default async function BlogDetailPage(
             <BookOpen className="w-12 h-12 text-stone-300 mb-4" />
             <h2 className="font-heading font-black text-2xl text-stone-800 mb-2">Article not found</h2>
             <p className="text-stone-500 text-sm mb-6">This article may have been moved or deleted.</p>
-            <Link href="/education/blogs" className="inline-flex items-center gap-2 text-sm font-bold text-[#6B1724] border border-[#6B1724] px-5 py-2.5 rounded-full hover:bg-[#6B1724] hover:text-white transition-all">
+            <Link href="/blogs" className="inline-flex items-center gap-2 text-sm font-bold text-[#6B1724] border border-[#6B1724] px-5 py-2.5 rounded-full hover:bg-[#6B1724] hover:text-white transition-all">
               <ArrowLeft className="w-4 h-4" /> Back to Articles
             </Link>
           </div>
@@ -294,7 +314,7 @@ export default async function BlogDetailPage(
                 <img src={blog.image} alt={blog.title} className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/10" />
                 <div className="absolute top-20 left-0 right-0 max-w-3xl mx-auto px-6">
-                  <Link href="/education/blogs" className="inline-flex items-center gap-1.5 text-white/80 hover:text-white text-xs font-semibold transition-colors">
+                  <Link href="/blogs" className="inline-flex items-center gap-1.5 text-white/80 hover:text-white text-xs font-semibold transition-colors">
                     <ArrowLeft className="w-3.5 h-3.5" /> All Articles
                   </Link>
                 </div>
@@ -304,7 +324,7 @@ export default async function BlogDetailPage(
                 <div className="absolute inset-0 opacity-10"
                   style={{ backgroundImage: 'repeating-linear-gradient(45deg, #fff 0, #fff 1px, transparent 0, transparent 50%)', backgroundSize: '20px 20px' }} />
                 <div className="max-w-3xl mx-auto px-6 pt-6 relative">
-                  <Link href="/education/blogs" className="inline-flex items-center gap-1.5 text-white/70 hover:text-white text-xs font-semibold transition-colors">
+                  <Link href="/blogs" className="inline-flex items-center gap-1.5 text-white/70 hover:text-white text-xs font-semibold transition-colors">
                     <ArrowLeft className="w-3.5 h-3.5" /> All Articles
                   </Link>
                 </div>
@@ -372,7 +392,7 @@ export default async function BlogDetailPage(
 
               <div className="mt-12 pt-8 border-t border-stone-200 flex items-center justify-between">
                 <Link
-                  href="/education/blogs"
+                  href="/blogs"
                   className="inline-flex items-center gap-2 text-sm font-bold text-[#6B1724] border border-[#6B1724] px-5 py-2.5 rounded-full hover:bg-[#6B1724] hover:text-white transition-all duration-200"
                 >
                   <ArrowLeft className="w-4 h-4" /> All Articles

@@ -19,7 +19,13 @@ export default function BoltekpediaPage() {
       try {
         const snap = await getDocs(collection(db, "boltekpedia"));
         if (!snap.empty) {
-          const fetched = snap.docs.map((d) => d.data() as EncyclopediaTerm);
+          const fetched = snap.docs.map((d) => {
+            const data = d.data();
+            return {
+              ...data,
+              slug: typeof data.slug === "string" && data.slug.trim() ? data.slug.trim() : d.id,
+            } as EncyclopediaTerm;
+          });
           // Combine or override static items with Firestore items
           const termMap = new Map<string, EncyclopediaTerm>();
           ENCYCLOPEDIA_TERMS.forEach((t) => termMap.set(t.slug, t));
@@ -48,11 +54,11 @@ export default function BoltekpediaPage() {
       <main className="pt-32 pb-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link
-            href="/education"
+            href="/blogs"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-burgundy-700 hover:text-scarlet-600 mb-6"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to Education Hub</span>
+            <span>Blogs</span>
           </Link>
           <h1 className="text-3xl sm:text-4xl font-bold text-burgundy-900 mb-3">
             Boltekpedia (A–Z)
@@ -82,7 +88,7 @@ export default function BoltekpediaPage() {
               {filtered.map((item) => (
                 <Link
                   key={item.slug}
-                  href={`/education/boltekpedia/${item.slug}`}
+                  href={`/boltekpedia/${item.slug}`}
                   className="bg-white rounded-2xl p-6 border border-ivory-300 shadow-xs hover:border-burgundy-300 hover:shadow-md transition-all flex flex-col justify-between"
                 >
                   <div>

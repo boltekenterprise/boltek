@@ -191,6 +191,25 @@ export default function Portfolio({ initialProjects, initialLoadError = false }:
   }, [initialProjects, initialLoadError]);
 
   useEffect(() => {
+    if (loading) return;
+
+    const fallBackToPortfolio = () => {
+      const targetId = window.location.hash.slice(1);
+      if (!targetId.startsWith('portfolio-type-') || document.getElementById(targetId)) return;
+
+      const portfolio = document.getElementById('portfolio');
+      if (!portfolio) return;
+
+      window.history.replaceState(window.history.state, '', '#portfolio');
+      portfolio.scrollIntoView();
+    };
+
+    fallBackToPortfolio();
+    window.addEventListener('hashchange', fallBackToPortfolio);
+    return () => window.removeEventListener('hashchange', fallBackToPortfolio);
+  }, [loading, allProjects, loadError]);
+
+  useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add('visible')),
       { threshold: 0.1 }
@@ -272,28 +291,35 @@ export default function Portfolio({ initialProjects, initialLoadError = false }:
 
             return (
               <div className="flex flex-col gap-14">
-                {orderedKeys.map((key) => (
-                  <section key={key} className="animate-on-scroll">
-                    <div className="flex items-center justify-between mb-6 pb-2 border-b border-stone-300">
-                      <div>
-                        <h3 className="font-heading font-black text-2xl text-stone-950">{key}</h3>
-                        <p className="text-xs sm:text-sm text-stone-600 font-medium">
-                          {groups[key].length} {groups[key].length === 1 ? 'project' : 'projects'}
-                        </p>
+                {orderedKeys.map((key) => {
+                  const typeSlug = key.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+                  return (
+                    <section
+                      id={`portfolio-type-${typeSlug}`}
+                      key={key}
+                      className="animate-on-scroll scroll-mt-28"
+                    >
+                      <div className="flex items-center justify-between mb-6 pb-2 border-b border-stone-300">
+                        <div>
+                          <h3 className="font-heading font-black text-2xl text-stone-950">{key}</h3>
+                          <p className="text-xs sm:text-sm text-stone-600 font-medium">
+                            {groups[key].length} {groups[key].length === 1 ? 'project' : 'projects'}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {groups[key].slice(0, visibleCount).map((project: Project, i: number) => (
-                        <PortfolioCard
-                          key={project.id || i}
-                          project={project}
-                          i={i}
-                          isHomePage={false}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                ))}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {groups[key].slice(0, visibleCount).map((project: Project, i: number) => (
+                          <PortfolioCard
+                            key={project.id || i}
+                            project={project}
+                            i={i}
+                            isHomePage={false}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  );
+                })}
               </div>
             );
           })()

@@ -30,25 +30,25 @@ interface PageSectionInfo {
 const SITE_STRUCTURE: PageSectionInfo[] = [
   {
     pageTitle: "Education & Knowledge Base",
-    hubHref: "/education",
+    hubHref: "/blogs",
     icon: BookOpen,
     description: "Educational portal with a glossary, blogs, and downloadable resources.",
     subpages: [
       {
         name: "Boltekpedia (A–Z Glossary)",
-        href: "/education/boltekpedia",
+        href: "/boltekpedia",
         description: "Searchable dictionary of fire protection terms, technical explainers & equipment types.",
         tabs: ["All Terms", "Search", "Detail View: /[term]"],
       },
       {
         name: "Blogs",
-        href: "/education/blogs",
+        href: "/blogs",
         description: "Fire safety insights, how-to guides, and expert advice.",
         tabs: ["Recent Blogs", "How-To Blogs", "Detail View: /[post]"],
       },
       {
         name: "Resources & Downloads",
-        href: "/education/resources",
+        href: "/resources",
         description: "Downloadable PDF checklists, templates, and safety resources.",
         tabs: ["PDF Downloads"],
       },

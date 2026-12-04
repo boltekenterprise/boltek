@@ -64,9 +64,9 @@ export default function ResourcesPage() {
       <Navbar />
       <main className="pt-32 pb-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link href="/education" className="inline-flex items-center gap-1.5 text-sm font-semibold text-burgundy-700 hover:text-scarlet-600 mb-6">
+          <Link href="/blogs" className="inline-flex items-center gap-1.5 text-sm font-semibold text-burgundy-700 hover:text-scarlet-600 mb-6">
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to Education Hub</span>
+            <span>Blogs</span>
           </Link>
           <h1 className="text-3xl sm:text-4xl font-bold text-burgundy-900 mb-3">
             Resources &amp; Downloads

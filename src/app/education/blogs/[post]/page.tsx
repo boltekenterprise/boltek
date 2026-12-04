@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: BlogPageProps): Promise<Metad
   const content = article || guide;
   const title = content?.title || "Fire Safety Blog | BolteK";
   const description = article?.excerpt || guide?.summary || "Practical fire safety articles and guides for Nepal.";
-  const url = `https://boltekenterprise.com.np/education/blogs/${post}`;
+  const url = `https://boltekenterprise.com.np/blogs/${post}`;
 
   return {
     title: `${title} | BolteK`,
@@ -54,7 +54,7 @@ export default async function EducationBlogPage({ params }: BlogPageProps) {
       ].join(" ");
   const wordCount = articleText.trim().split(/\s+/).filter(Boolean).length;
   const readTime = estimateReadTime(articleText);
-  const canonicalUrl = `https://boltekenterprise.com.np/education/blogs/${post}`;
+  const canonicalUrl = `https://boltekenterprise.com.np/blogs/${post}`;
   const blogPostingSchema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -91,7 +91,7 @@ export default async function EducationBlogPage({ params }: BlogPageProps) {
               __html: JSON.stringify(blogPostingSchema).replace(/</g, "\\u003c"),
             }}
           />
-          <Link href="/education/blogs" className="inline-flex items-center gap-1.5 text-sm font-semibold text-burgundy-700 hover:text-scarlet-600 mb-6">
+          <Link href="/blogs" className="inline-flex items-center gap-1.5 text-sm font-semibold text-burgundy-700 hover:text-scarlet-600 mb-6">
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Blogs</span>
           </Link>

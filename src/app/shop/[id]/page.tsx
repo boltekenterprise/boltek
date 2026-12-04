@@ -3,6 +3,7 @@ import { db } from "@/lib/firebase";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Link from 'next/link';
+import { permanentRedirect } from 'next/navigation';
 import { ArrowLeft, Settings, HelpCircle, ShieldAlert, Award, MessageCircle, Phone } from 'lucide-react';
 import { Metadata } from "next";
 import { slugifyProduct } from "@/lib/shopCategories";
@@ -24,6 +25,12 @@ interface Product {
   specs: string;
   howToUse: string;
   essay: string;
+}
+
+function getCanonicalProductPath(product: Product, fallback: string): string {
+  const storedSlug = typeof product.slug === 'string' ? product.slug.trim() : '';
+  const titleSlug = typeof product.title === 'string' ? slugifyProduct(product.title) : '';
+  return storedSlug || titleSlug || product.id || fallback;
 }
 
 async function getProductData(idOrSlug: string): Promise<Product | null> {
@@ -64,14 +71,13 @@ async function getProductData(idOrSlug: string): Promise<Product | null> {
 export async function generateStaticParams() {
   try {
     const snap = await getDocs(collection(db, 'shop_products'));
-    const params: { id: string }[] = [];
-    snap.docs.forEach((d) => {
-      const data = d.data() as Product;
-      if (data.slug) params.push({ id: data.slug });
-      else if (data.title) params.push({ id: slugifyProduct(data.title) });
-      params.push({ id: d.id });
-    });
-    return params;
+    const canonicalPaths = new Set(
+      snap.docs.map((productDoc) => {
+        const data = productDoc.data() as Product;
+        return getCanonicalProductPath({ ...data, id: productDoc.id }, productDoc.id);
+      }),
+    );
+    return Array.from(canonicalPaths, (id) => ({ id }));
   } catch (err) {
     console.error("Error in generateStaticParams:", err);
     return [];
@@ -88,15 +94,17 @@ export async function generateMetadata(
       title: "Product Not Found | BolteK Enterprise Shop",
     };
   }
+  const canonicalPath = getCanonicalProductPath(product, params.id);
+  const canonicalUrl = `https://boltekenterprise.com.np/shop/${canonicalPath}`;
   return {
     title: `${product.title} | Buy Fire Safety Equipment Nepal`,
     description: product.details || product.title,
     alternates: {
-      canonical: `https://boltekenterprise.com.np/shop/${params.id}`,
+      canonical: canonicalUrl,
     },
     openGraph: {
       type: "website",
-      url: `https://boltekenterprise.com.np/shop/${params.id}`,
+      url: canonicalUrl,
       title: `${product.title} | Buy Fire Safety Equipment Nepal`,
       description: product.details || product.title,
     },
@@ -130,6 +138,11 @@ export default async function ProductDetailPage(
         <Footer />
       </div>
     );
+  }
+
+  const canonicalPath = getCanonicalProductPath(product, params.id);
+  if (params.id !== canonicalPath) {
+    permanentRedirect(`/shop/${canonicalPath}`);
   }
 
   // Parse specifications (newline separated)

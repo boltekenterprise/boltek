@@ -2,10 +2,11 @@ import { MetadataRoute } from 'next';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { SERVICES_DATA } from '@/data/services.data';
-import { ARTICLES, GUIDES } from '@/lib/educationData';
+import { ARTICLES, ENCYCLOPEDIA_TERMS, GUIDES } from '@/lib/educationData';
 import { hardcodedBlogs } from '@/lib/hardcodedBlogs';
 import { SERVICE_LOCATIONS } from '@/data/locations.data';
 import { getProjectsByLocation } from '@/lib/locationProjects';
+import { slugifyProduct } from '@/lib/shopCategories';
 
 export const revalidate = 60; // Cache sitemap for 1 minute
 
@@ -17,10 +18,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '',
     '/about',
     '/services',
-    '/education',
-    '/education/boltekpedia',
-    '/education/blogs',
-    '/education/resources',
+    '/blogs',
+    '/resources',
+    '/boltekpedia',
     '/tools',
     '/shop',
     '/portfolio',
@@ -50,10 +50,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const staticEducationBlogRoutes = [
-    ...hardcodedBlogs.map((blog) => `/education/${blog.slug}`),
-    ...[...ARTICLES, ...GUIDES].map((blog) => `/education/blogs/${blog.slug}`),
+    ...hardcodedBlogs.map((blog) => `/blogs/${blog.slug}`),
+    ...[...ARTICLES, ...GUIDES].map((blog) => `/blogs/${blog.slug}`),
   ].map((route) => ({
     url: `${baseUrl}${route}`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly' as const,
+    priority: 0.6,
+  }));
+
+  const staticBoltekpediaRoutes = ENCYCLOPEDIA_TERMS.map((term) => ({
+    url: `${baseUrl}/boltekpedia/${term.slug}`,
     lastModified: new Date(),
     changeFrequency: 'monthly' as const,
     priority: 0.6,
@@ -85,7 +92,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const data = doc.data();
       const slug = data.slug || doc.id;
       return {
-        url: `${baseUrl}/education/${slug}`,
+        url: `${baseUrl}/blogs/${slug}`,
         lastModified: data.createdAt ? new Date(data.createdAt.seconds * 1000) : new Date(),
         changeFrequency: 'monthly' as const,
         priority: 0.6,
@@ -95,16 +102,41 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('Error generating blog sitemap paths:', err);
   }
 
+  let boltekpediaRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const snap = await getDocs(collection(db, 'boltekpedia'));
+    boltekpediaRoutes = snap.docs.map((termDoc) => {
+      const data = termDoc.data();
+      const slug = typeof data.slug === 'string' && data.slug.trim()
+        ? data.slug.trim()
+        : termDoc.id;
+      return {
+        url: `${baseUrl}/boltekpedia/${slug}`,
+        lastModified: new Date(),
+        changeFrequency: 'monthly' as const,
+        priority: 0.6,
+      };
+    });
+  } catch (err) {
+    console.error('Error generating Boltekpedia sitemap paths:', err);
+  }
+
   // Dynamic Shop Routes
   let shopRoutes: MetadataRoute.Sitemap = [];
   try {
     const snap = await getDocs(collection(db, 'shop_products'));
-    shopRoutes = snap.docs.map((doc) => ({
-      url: `${baseUrl}/shop/${doc.id}`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    }));
+    shopRoutes = snap.docs.map((productDoc) => {
+      const data = productDoc.data();
+      const storedSlug = typeof data.slug === 'string' ? data.slug.trim() : '';
+      const titleSlug = typeof data.title === 'string' ? slugifyProduct(data.title) : '';
+      const slug = storedSlug || titleSlug || productDoc.id;
+      return {
+        url: `${baseUrl}/shop/${slug}`,
+        lastModified: new Date(),
+        changeFrequency: 'monthly' as const,
+        priority: 0.7,
+      };
+    });
   } catch (err) {
     console.error('Error generating shop sitemap paths:', err);
   }
@@ -116,6 +148,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...locationRoutes,
     ...staticEducationBlogRoutes,
     ...blogRoutes,
+    ...staticBoltekpediaRoutes,
+    ...boltekpediaRoutes,
     ...shopRoutes,
   ];
 

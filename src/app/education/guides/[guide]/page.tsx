@@ -6,5 +6,5 @@ export default async function GuideRedirect({
   params: Promise<{ guide: string }>;
 }) {
   const { guide } = await params;
-  redirect(`/education/blogs/${guide}`);
+  redirect(`/blogs/${guide}`);
 }

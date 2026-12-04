@@ -1,8 +1,8 @@
 import { createToolMetadata } from "@/lib/toolMetadata";
 
 export const metadata = createToolMetadata({
-  title: "Fire Hydrant System Cost Estimator Nepal | BolteK",
-  description: "Prepare a preliminary single-floor fire hydrant supply and installation estimate with pump, pipe route, and budget details.",
+  title: "Fire Hydrant System Cost & Flow Estimator Nepal | BolteK",
+  description: "Build a preliminary single-floor hydrant estimate for Nepal, including demand flow, pipe routing, pump and tank placement, quantities, and budget. Final design requires engineering review.",
   path: "/tools/hydrant-estimator",
 });
 

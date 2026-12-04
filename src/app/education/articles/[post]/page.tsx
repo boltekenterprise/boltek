@@ -6,5 +6,5 @@ export default async function ArticleRedirect({
   params: Promise<{ post: string }>;
 }) {
   const { post } = await params;
-  redirect(`/education/blogs/${post}`);
+  redirect(`/blogs/${post}`);
 }

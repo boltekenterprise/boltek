@@ -58,11 +58,11 @@ const navLinks: NavLink[] = [
   },
   {
     label: 'Education',
-    href: '/education',
+    href: '/blogs',
     items: [
-      { label: 'Boltekpedia (A–Z)', href: '/education/boltekpedia' },
-      { label: 'Blogs', href: '/education/blogs' },
-      { label: 'Resources & Downloads', href: '/education/resources' },
+      { label: 'Boltekpedia (A–Z)', href: '/boltekpedia' },
+      { label: 'Blogs', href: '/blogs' },
+      { label: 'Resources & Downloads', href: '/resources' },
     ],
   },
   {

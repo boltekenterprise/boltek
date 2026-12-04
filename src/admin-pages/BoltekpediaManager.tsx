@@ -262,7 +262,7 @@ export default function BoltekpediaManager() {
           </div>
           <p className="text-xs text-gray-500 mt-1">
             Manage terms, categories, and technical explainers appearing at{" "}
-            <code className="text-flame-700 font-mono">/education/boltekpedia</code>
+            <code className="text-flame-700 font-mono">/boltekpedia</code>
           </p>
         </div>
 

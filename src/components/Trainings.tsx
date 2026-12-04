@@ -133,8 +133,8 @@ export default function Trainings() {
               <h3 className="font-heading text-2xl font-bold text-stone-900">How we bring this to life</h3>
               <p className="mt-1 text-sm text-stone-600">Practical ways to learn, prepare, and build safer communities.</p>
             </div>
-            <Link href="/education" className="inline-flex items-center gap-2 text-sm font-bold text-[#6B1724] hover:text-[#ED2100] transition-colors">
-              Explore the Education Hub <ArrowRight className="h-4 w-4" />
+            <Link href="/blogs" className="inline-flex items-center gap-2 text-sm font-bold text-[#6B1724] hover:text-[#ED2100] transition-colors">
+              Explore Fire Safety Blogs <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
@@ -169,7 +169,7 @@ export default function Trainings() {
                   )}
                 </div>
                 
-                <Link href="/education#articles" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#ED2100] hover:text-[#6B1724] transition-colors mt-4">
+                <Link href="/blogs" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#ED2100] hover:text-[#6B1724] transition-colors mt-4">
                   Read Articles <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
@@ -192,7 +192,7 @@ export default function Trainings() {
                   </div>
                 </div>
                 
-                <Link href="/education#trainings" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#ED2100] hover:text-[#6B1724] transition-colors mt-4">
+                <Link href="/services/fire-safety-training" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#ED2100] hover:text-[#6B1724] transition-colors mt-4">
                   Explore Training details <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
@@ -214,7 +214,7 @@ export default function Trainings() {
                   </div>
                 </div>
                 
-                <Link href="/education#videos" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#ED2100] hover:text-[#6B1724] transition-colors mt-4">
+                <Link href="/blogs/ev-charging-station-fire-safety-nepal" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#ED2100] hover:text-[#6B1724] transition-colors mt-4">
                   Watch Video Library <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
@@ -236,9 +236,9 @@ export default function Trainings() {
                   </div>
                 </div>
                 
-                <Link href="/education#social" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white hover:text-ivory transition-colors mt-4">
+                <a href="https://www.tiktok.com/@boltek.enterprise?lang=en" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white hover:text-ivory transition-colors mt-4">
                   Join Campaigns <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                </Link>
+                </a>
               </div>
 
           </div>
@@ -307,7 +307,7 @@ export default function Trainings() {
           {isHomePage && (
             <div className="text-center mt-16 animate-on-scroll">
               <Link
-                href="/education"
+                href="/blogs"
                 className="inline-flex items-center justify-center gap-2 font-bold font-heading px-8 py-3.5 text-xs tracking-wider uppercase border transition-all duration-200 hover:scale-105 shadow-md hover:shadow-xl bg-white"
                 style={{ color: '#6B1724', borderColor: '#6B1724' }}
                 onMouseEnter={e => {
@@ -319,7 +319,7 @@ export default function Trainings() {
                   (e.currentTarget as HTMLElement).style.color      = '#6B1724';
                 }}
               >
-                Explore Full Education Hub <ArrowRight className="w-4 h-4" />
+                Explore Fire Safety Blogs <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           )}

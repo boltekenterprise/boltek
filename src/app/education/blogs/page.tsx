@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { ArrowLeft, ArrowRight, BookOpen, Loader, Search } from "lucide-react";
+import { ArrowRight, BookOpen, Loader, Search } from "lucide-react";
 import { ARTICLES, estimateReadTime, GUIDES } from "@/lib/educationData";
 import { hardcodedBlogs } from "@/lib/hardcodedBlogs";
 import RelatedResources from "@/components/RelatedResources";
@@ -50,7 +50,7 @@ const staticBlogs: BlogItem[] = [
     category: post.category,
     tags: post.tags,
     excerpt: post.excerpt,
-    href: `/education/blogs/${post.slug}`,
+    href: `/blogs/${post.slug}`,
     readTime: estimateReadTime(
       [post.excerpt, ...post.sections.flatMap((section) => [section.heading, ...section.paragraphs])].join(" "),
     ),
@@ -70,7 +70,7 @@ const staticBlogs: BlogItem[] = [
     category: guide.category,
     tags: guide.tags,
     excerpt: guide.summary,
-    href: `/education/blogs/${guide.slug}`,
+    href: `/blogs/${guide.slug}`,
     readTime: estimateReadTime(
       [
         guide.summary,
@@ -95,7 +95,7 @@ const staticBlogs: BlogItem[] = [
     category: blog.category,
     tags: [],
     excerpt: blog.excerpt,
-    href: `/education/${blog.slug}`,
+    href: `/blogs/${blog.slug}`,
     readTime: estimateReadTime(`${blog.title} ${blog.excerpt} ${blog.content}`),
     searchText: `${blog.slug} ${blog.title} ${blog.category} ${blog.excerpt} ${blog.content}`.toLowerCase(),
     createdAt: blog.createdAt,
@@ -133,7 +133,7 @@ export default function EducationBlogsPage() {
             category,
             tags,
             excerpt,
-            href: `/education/${slug}`,
+            href: `/blogs/${slug}`,
             readTime: estimateReadTime(`${title} ${excerpt} ${content}`),
             searchText: `${slug} ${title} ${category} ${tags.join(" ")} ${keywords.join(" ")} ${excerpt} ${content}`.toLowerCase(),
             createdAt: data.createdAt,
@@ -181,10 +181,6 @@ export default function EducationBlogsPage() {
       <Navbar />
       <main className="pt-32 pb-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link href="/education" className="inline-flex items-center gap-1.5 text-sm font-semibold text-burgundy-700 hover:text-scarlet-600 mb-6">
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Education Hub</span>
-          </Link>
           <h1 className="text-3xl sm:text-4xl font-bold text-burgundy-900 mb-3">
             Fire Safety Blogs &amp; Guides in Nepal
           </h1>

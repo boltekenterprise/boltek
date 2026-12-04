@@ -4,10 +4,10 @@ export const metadata: Metadata = {
   title: "Fire Safety Blogs and How-To Guides Nepal | BolteK",
   description:
     "Read practical fire safety blogs and how-to guides for buildings, workplaces, and homes in Nepal.",
-  alternates: { canonical: "https://boltekenterprise.com.np/education/blogs" },
+  alternates: { canonical: "https://boltekenterprise.com.np/blogs" },
   openGraph: {
     type: "website",
-    url: "https://boltekenterprise.com.np/education/blogs",
+    url: "https://boltekenterprise.com.np/blogs",
     title: "Fire Safety Blogs and How-To Guides Nepal | BolteK",
     description:
       "Read practical fire safety blogs and how-to guides for buildings, workplaces, and homes in Nepal.",

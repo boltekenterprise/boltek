@@ -3,15 +3,44 @@ import Footer from "@/components/Footer";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import type { Metadata } from "next";
 import { ENCYCLOPEDIA_TERMS, EncyclopediaTerm } from "@/lib/educationData";
 import { db } from "@/lib/firebase";
-import { doc, getDoc } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, limit, query, where } from "firebase/firestore";
+
+type BoltekpediaTermPageProps = {
+  params: Promise<{ term: string }>;
+};
+
+export async function generateMetadata({ params }: BoltekpediaTermPageProps): Promise<Metadata> {
+  const { term } = await params;
+  const item = ENCYCLOPEDIA_TERMS.find((entry) => entry.slug === term);
+  const termName = item?.term || term
+    .split("-")
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+  const title = `${termName} | Fire Safety Glossary | BolteK`;
+  const description = item?.summary || `Definition and fire-safety guidance for ${termName}.`;
+  const url = `https://boltekenterprise.com.np/boltekpedia/${term}`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      url,
+      title,
+      description,
+      siteName: "BolteK Enterprise Pvt. Ltd.",
+    },
+  };
+}
 
 export default async function BoltekpediaTermPage({
   params,
-}: {
-  params: Promise<{ term: string }>;
-}) {
+}: BoltekpediaTermPageProps) {
   const { term } = await params;
 
   // Try static first
@@ -23,6 +52,16 @@ export default async function BoltekpediaTermPage({
       const snap = await getDoc(doc(db, "boltekpedia", term));
       if (snap.exists()) {
         item = snap.data() as EncyclopediaTerm;
+      } else {
+        const slugQuery = query(
+          collection(db, "boltekpedia"),
+          where("slug", "==", term),
+          limit(1),
+        );
+        const slugSnap = await getDocs(slugQuery);
+        if (!slugSnap.empty) {
+          item = slugSnap.docs[0].data() as EncyclopediaTerm;
+        }
       }
     } catch (err) {
       console.error("Error fetching term from Firestore:", err);
@@ -37,7 +76,7 @@ export default async function BoltekpediaTermPage({
       <main className="pt-32 pb-20">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link
-            href="/education/boltekpedia"
+            href="/boltekpedia"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-burgundy-700 hover:text-scarlet-600 mb-6"
           >
             <ArrowLeft className="w-4 h-4" />

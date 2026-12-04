@@ -1,5 +1,5 @@
 "use client";
-import { Phone, Mail, MapPin, ArrowUp } from 'lucide-react';
+import { Phone, Mail, MapPin, ArrowUp, Music2, Play } from 'lucide-react';
 import Link from 'next/link';
 
 const footerServices = [
@@ -16,29 +16,36 @@ const footerServices = [
 const footerCompany = [
   { label: 'About Us', href: '/about' },
   { label: 'Our Portfolio', href: '/portfolio' },
-  { label: 'Service Locations', href: '/locations' },
-  { label: 'Education & Blog', href: '/education' },
+  { label: 'Blogs', href: '/blogs' },
+  { label: 'Resources & Downloads', href: '/resources' },
+  { label: 'Boltekpedia', href: '/boltekpedia' },
   { label: 'Equipment Shop', href: '/shop' },
 ];
 
-const footerIndustries = [
-  { label: 'Hotels & Hospitality', href: '/portfolio' },
-  { label: 'Hospitals & Healthcare', href: '/portfolio' },
-  { label: 'Industrial Buildings', href: '/portfolio' },
-  { label: 'Commercial Offices', href: '/portfolio' },
-  { label: 'Residential Buildings', href: '/services' },
-  { label: 'Educational Institutions', href: '/services' },
+const footerLocations = [
+  { label: 'All Locations', href: '/locations' },
+  { label: 'Kathmandu Valley', href: '/locations/kathmandu-valley' },
+  { label: 'Birgunj', href: '/locations/birgunj' },
+  { label: 'Biratnagar', href: '/locations/biratnagar' },
+  { label: 'Pokhara', href: '/locations/pokhara' },
+  { label: 'Butwal–Bhairahawa', href: '/locations/butwal-bhairahawa' },
 ];
 
-const seoKeywords = [
-  'fire protection company nepal',
-  'fire hydrant system kathmandu',
-  'fire alarm installation nepal',
-  'sprinkler system nepal',
-  'fire suppression system',
-  'fire safety training nepal',
-  'AMC fire systems nepal',
-  'fire risk assessment nepal',
+const footerIndustries = [
+  { label: 'Hotels & Hospitality', href: '/portfolio#portfolio-type-hotel' },
+  { label: 'Hospitals & Healthcare', href: '/portfolio#portfolio-type-hospital' },
+  { label: 'Industrial Buildings', href: '/portfolio#portfolio-type-industrial' },
+  { label: 'Commercial Offices', href: '/portfolio#portfolio-type-office' },
+  { label: 'Residential Buildings', href: '/portfolio#portfolio-type-residential' },
+  { label: 'Educational Institutions', href: '/portfolio#portfolio-type-institutional' },
+];
+
+const footerFeaturedServices = [
+  { label: 'Fire Risk Assessment', href: '/services/fire-safety-audit-risk-assessment' },
+  { label: 'Hydrant & Sprinkler Systems', href: '/services/fire-fighting-systems' },
+  { label: 'Fire Alarm Systems', href: '/services/fire-detection-alarm-systems' },
+  { label: 'Fire Suppression Systems', href: '/services/fire-suppression-systems' },
+  { label: 'Maintenance & AMC', href: '/services/amc-fire-safety-equipment' },
 ];
 
 export default function Footer() {
@@ -56,12 +63,14 @@ export default function Footer() {
 
       {/* ── Main footer content ── */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-10">
 
           {/* Brand column */}
           <div className="lg:col-span-2">
             <div className="flex items-center gap-2 mb-4">
-              <img src="/logo.png" alt="BolteK Enterprise Logo" className="h-12 w-auto object-contain brightness-0 invert" />
+              <Link href="/" aria-label="BolteK Enterprise home" className="inline-flex">
+                <img src="/logo.png" alt="BolteK Enterprise Logo" className="h-12 w-auto object-contain brightness-0 invert" />
+              </Link>
             </div>
             <p className="text-gray-400 text-sm leading-relaxed mb-5 max-w-sm">
               BolteK Enterprise Pvt. Ltd. provides fire protection systems, safety training, and maintenance services in Nepal.
@@ -83,10 +92,16 @@ export default function Footer() {
                 <Mail className="w-4 h-4 flex-shrink-0" style={{ color: '#FAF9F6' }} />
                 boltekenterprise@gmail.com
               </a>
-              <div className="flex items-start gap-2.5 text-gray-300 text-sm">
+              <a
+                href="https://maps.google.com/?q=Padamsal%2C%20Tarakeshwor-2%2C%20Kathmandu%2C%20Nepal"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="View BolteK Enterprise address on Google Maps"
+                className="flex items-start gap-2.5 text-gray-300 text-sm transition-colors hover:text-white"
+              >
                 <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: '#FAF9F6' }} />
                 Padamsal, Tarakeshwor-2, Kathmandu, Nepal
-              </div>
+              </a>
             </div>
 
             {/* Social icons */}
@@ -118,6 +133,46 @@ export default function Footer() {
                   </svg>
                 </a>
               ))}
+              <a
+                href="https://www.youtube.com/@BolteKEnterprise"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube"
+                title="YouTube"
+                className="w-9 h-9 bg-black/20 flex items-center justify-center transition-colors"
+                onMouseEnter={e => {
+                  (e.currentTarget as HTMLElement).style.background = '#FAF9F6';
+                  const icon = (e.currentTarget as HTMLElement).querySelector('svg');
+                  if (icon) icon.style.color = '#6B1724';
+                }}
+                onMouseLeave={e => {
+                  (e.currentTarget as HTMLElement).style.background = 'rgba(0,0,0,0.2)';
+                  const icon = (e.currentTarget as HTMLElement).querySelector('svg');
+                  if (icon) icon.style.color = '#fff';
+                }}
+              >
+                <Play className="w-4 h-4 text-white fill-current transition-colors" aria-hidden="true" />
+              </a>
+              <a
+                href="https://www.tiktok.com/@boltek.enterprise?lang=en"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="TikTok"
+                title="TikTok"
+                className="w-9 h-9 bg-black/20 flex items-center justify-center transition-colors"
+                onMouseEnter={e => {
+                  (e.currentTarget as HTMLElement).style.background = '#FAF9F6';
+                  const icon = (e.currentTarget as HTMLElement).querySelector('svg');
+                  if (icon) icon.style.color = '#6B1724';
+                }}
+                onMouseLeave={e => {
+                  (e.currentTarget as HTMLElement).style.background = 'rgba(0,0,0,0.2)';
+                  const icon = (e.currentTarget as HTMLElement).querySelector('svg');
+                  if (icon) icon.style.color = '#fff';
+                }}
+              >
+                <Music2 className="w-4 h-4 text-white transition-colors" aria-hidden="true" />
+              </a>
             </div>
           </div>
 
@@ -159,6 +214,25 @@ export default function Footer() {
             </ul>
           </div>
 
+          {/* Locations Column */}
+          <nav aria-label="Service locations">
+            <h4 className="font-heading font-bold text-sm uppercase tracking-widest mb-4 text-white">
+              Locations
+            </h4>
+            <ul className="space-y-2.5">
+              {footerLocations.map((location) => (
+                <li key={location.href}>
+                  <Link
+                    href={location.href}
+                    className="text-gray-400 hover:text-white text-sm transition-colors block"
+                  >
+                    {location.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
           {/* Industries Column */}
           <div>
             <h4 className="font-heading font-bold text-sm uppercase tracking-widest mb-4 text-white">
@@ -180,19 +254,23 @@ export default function Footer() {
 
         </div>
 
-        {/* SEO keywords */}
-        <div className="mt-12 pt-8 border-t border-white/6">
-          <div className="flex flex-wrap gap-2 mb-6">
-            {seoKeywords.map((kw) => (
-              <span
-                key={kw}
-                className="text-xs text-gray-600 bg-gray-900 px-3 py-1 border border-gray-800"
-              >
-                {kw}
-              </span>
+        <nav aria-label="Featured fire safety services" className="mt-12 border-t border-white/10 pt-8">
+          <h4 className="mb-4 text-sm font-heading font-bold uppercase tracking-widest text-white">
+            Fire Safety Services
+          </h4>
+          <ul className="flex flex-wrap gap-x-6 gap-y-3">
+            {footerFeaturedServices.map((service) => (
+              <li key={service.href}>
+                <Link
+                  href={service.href}
+                  className="text-sm text-gray-300 underline decoration-white/20 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
+                >
+                  {service.label}
+                </Link>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </nav>
       </div>
 
       {/* ── Bottom bar ── */}
@@ -202,7 +280,9 @@ export default function Footer() {
             © {new Date().getFullYear()} BolteK Enterprise Pvt. Ltd. All rights reserved. Registered in Nepal.
           </p>
           <div className="flex items-center gap-4">
-            <span className="text-gray-500 text-xs">boltekenterprise.com.np</span>
+            <Link href="/" className="text-gray-500 text-xs transition-colors hover:text-white">
+              boltekenterprise.com.np
+            </Link>
             <button
               onClick={scrollTop}
               className="w-8 h-8 flex items-center justify-center transition-colors group"
