@@ -15,15 +15,6 @@ export interface ArticlePost {
   content: string[];
 }
 
-export interface CourseItem {
-  slug: string;
-  title: string;
-  level: string;
-  duration: string;
-  summary: string;
-  modules: string[];
-}
-
 export interface GuideItem {
   slug: string;
   title: string;
@@ -119,33 +110,6 @@ export const ARTICLES: ArticlePost[] = [
   },
 ];
 
-export const COURSES: CourseItem[] = [
-  {
-    slug: "basic-fire-safety-awareness",
-    title: "Basic Fire Safety & Extinguisher Awareness",
-    level: "Beginner",
-    duration: "2 Hours (Recorded)",
-    summary: "Learn fire triangle basics, fire classes, and how to safely use portable extinguishers.",
-    modules: ["The Fire Triangle & Classes of Fire", "Choosing the Right Extinguisher", "PASS Technique Demonstration", "Emergency Evacuation Basics"],
-  },
-  {
-    slug: "industrial-fire-warden-training",
-    title: "Fire Warden & Emergency Response",
-    level: "Intermediate",
-    duration: "4 Hours (Recorded)",
-    summary: "Designed for floor wardens, safety officers, and facility managers.",
-    modules: ["Role of a Fire Warden", "Sweep & Clear Procedures", "Assembly Point Roll Call", "Coordinating with Fire Brigade"],
-  },
-  {
-    slug: "hydrant-system-operations",
-    title: "Fire Hydrant & Pump Room Operations",
-    level: "Technical",
-    duration: "3.5 Hours (Recorded)",
-    summary: "Practical walkthrough of wet risers, landing valves, hose reels, and pump panels.",
-    modules: ["Hydrant System Components", "Jockey, Main & Diesel Pumps", "Hose Laying & Nozzle Control", "Routine Inspection Checklist"],
-  },
-];
-
 export const GUIDES: GuideItem[] = [
   {
     slug: "nepal-building-code-fire-safety-guide",
@@ -170,27 +134,6 @@ export const GUIDES: GuideItem[] = [
       "Trigger the alarm, time the evacuation, and complete headcount.",
       "Document bottlenecks and share a post-drill improvement summary."
     ],
-  },
-];
-
-export const WORKSHOPS = [
-  {
-    title: "Corporate Office Fire & Evacuation Workshop",
-    audience: "Offices, Banks, IT Companies",
-    duration: "Half Day (On-site)",
-    description: "Classroom awareness + live outdoor fire extinguisher practice and evacuation drill.",
-  },
-  {
-    title: "Factory & Industrial Safety Bootcamp",
-    audience: "Manufacturing, Warehouses",
-    duration: "Full Day (On-site)",
-    description: "Covers hydrant operation, hazardous material safety, and emergency response teams.",
-  },
-  {
-    title: "School & Community Fire Safety Session",
-    audience: "Schools, Colleges, Housing Societies",
-    duration: "2–3 Hours (On-site)",
-    description: "Interactive session in Nepali/English for teachers, students, and residents.",
   },
 ];
 

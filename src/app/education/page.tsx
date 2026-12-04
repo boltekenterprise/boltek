@@ -6,9 +6,6 @@ import Link from "next/link";
 import {
   BookOpen,
   FileText,
-  PlayCircle,
-  Users,
-  Compass,
   Download,
   ArrowRight,
   GraduationCap,
@@ -22,33 +19,15 @@ const EDUCATION_SECTIONS = [
     icon: BookOpen,
   },
   {
-    title: "Articles & Insights",
-    href: "/education/articles",
-    description: "Practical articles on fire prevention, AMC maintenance, and safety in Nepal.",
+    title: "Blogs",
+    href: "/education/blogs",
+    description: "Practical fire safety articles, how-to guides, and expert insights.",
     icon: FileText,
   },
   {
-    title: "Recorded Courses",
-    href: "/education/courses",
-    description: "Self-paced video courses on fire awareness, warden duties, and hydrant operations.",
-    icon: PlayCircle,
-  },
-  {
-    title: "Workshops & Trainings",
-    href: "/education/workshops",
-    description: "On-site corporate, industrial, school, and community fire safety trainings.",
-    icon: Users,
-  },
-  {
-    title: "How-To Guides & Standards",
-    href: "/education/guides",
-    description: "Long-form guides on Nepal Building Code, NFPA standards, and running drills.",
-    icon: Compass,
-  },
-  {
-    title: "Downloadable Resources",
+    title: "Resources & Downloads",
     href: "/education/resources",
-    description: "Free checklists, evacuation templates, and printable safety posters.",
+    description: "Download fire safety checklists, templates, and other PDF resources.",
     icon: Download,
   },
 ];
@@ -65,15 +44,14 @@ export default function EducationHubPage() {
               <span>BolteK Education Hub</span>
             </div>
             <h1 className="text-4xl sm:text-5xl font-bold text-burgundy-900 tracking-tight">
-              Fire Safety Knowledge &amp; Training
+              Fire Safety Knowledge Hub
             </h1>
             <p className="mt-4 text-lg text-gray-600">
-              Explore our Boltekpedia A–Z glossary, practical articles, recorded courses, on-site workshops,
-              compliance guides, and free downloadable resources.
+              Explore our Boltekpedia A–Z glossary, practical fire safety blogs, and downloadable resources.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {EDUCATION_SECTIONS.map((item) => {
               const Icon = item.icon;
               return (

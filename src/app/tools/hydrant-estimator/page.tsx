@@ -18,7 +18,11 @@ import {
   Gauge,
   Sparkles,
   Plus,
+  Phone,
 } from "lucide-react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import ToolModal from "@/components/ToolModal";
 
 type ToolMode = "tank" | "pump" | "pipe";
 type Point = [number, number];
@@ -60,11 +64,19 @@ const STEPS = [
   { id: 1, label: "Project & Type" },
   { id: 2, label: "Tank & Pump" },
   { id: 3, label: "Pipe Route" },
-  { id: 4, label: "IS Hydraulics" },
+  { id: 4, label: "Hydraulics" },
   { id: 5, label: "Complete Quote" },
 ];
 
-type OccupancyKey = "light" | "moderate" | "high";
+type OccupancyKey =
+  | "office"
+  | "school"
+  | "residential"
+  | "hotel"
+  | "healthcare"
+  | "commercial"
+  | "factory"
+  | "warehouse";
 
 const OCCUPANCY_PROFILES: Record<
   OccupancyKey,
@@ -76,22 +88,57 @@ const OCCUPANCY_PROFILES: Record<
     summary: string;
   }
 > = {
-  light: {
-    label: "Office, School or Residential",
+  office: {
+    label: "Office",
     spacingM: 45,
     flowLpm: 1800,
     defaultStandby: false,
-    summary: "Standard coverage (45m hydrant spacing, 1800 LPM)",
+    summary: "Broad low-hazard reference preset (45m spacing, 1800 LPM)",
   },
-  moderate: {
-    label: "Hotel, Hospital or Commercial Mall",
+  school: {
+    label: "School / Educational Building",
+    spacingM: 45,
+    flowLpm: 1800,
+    defaultStandby: false,
+    summary: "Broad low-hazard reference preset (45m spacing, 1800 LPM)",
+  },
+  residential: {
+    label: "Residential Building",
+    spacingM: 45,
+    flowLpm: 1800,
+    defaultStandby: false,
+    summary: "Broad low-hazard reference preset (45m spacing, 1800 LPM)",
+  },
+  hotel: {
+    label: "Hotel / Hospitality",
     spacingM: 30,
     flowLpm: 1800,
     defaultStandby: false,
-    summary: "Enhanced coverage (30m hydrant spacing, 1800 LPM)",
+    summary: "Broad enhanced-coverage reference preset (30m spacing, 1800 LPM)",
   },
-  high: {
-    label: "Factory, Warehouse or Storage",
+  healthcare: {
+    label: "Hospital / Healthcare",
+    spacingM: 30,
+    flowLpm: 1800,
+    defaultStandby: false,
+    summary: "Broad enhanced-coverage reference preset (30m spacing, 1800 LPM)",
+  },
+  commercial: {
+    label: "Commercial / Shopping Mall",
+    spacingM: 30,
+    flowLpm: 1800,
+    defaultStandby: false,
+    summary: "Broad enhanced-coverage reference preset (30m spacing, 1800 LPM)",
+  },
+  factory: {
+    label: "Factory / Industrial",
+    spacingM: 30,
+    flowLpm: 2280,
+    defaultStandby: true,
+    summary: "Broad high-hazard reference preset (30m spacing, 2280 LPM + standby pump)",
+  },
+  warehouse: {
+    label: "Warehouse / Storage",
     spacingM: 30,
     flowLpm: 2280,
     defaultStandby: true,
@@ -106,7 +153,7 @@ const HEIGHT_PRESETS = [
 ] as const;
 
 const DISCLAIMER_TEXT =
-  "Disclaimer: Preliminary single-floor top-view Supply & Installation estimate (IS 3844 / IS 13039 & BolteK standard rates). Civil works, water tank & electrical supply are under customer scope. Final design & price are subject to site survey and licensed engineer approval.";
+  "Preliminary single-floor top-view estimate only. IS 3844 / IS 13039 are Indian standards used as reference inputs, not Nepal code approval or proof of NBC 107 / NFPA compliance. Civil works, tank construction, and electrical supply are excluded. Final scope and design require site survey and competent engineer/local authority review.";
 
 function fmtNpr(n: number): string {
   return Math.round(n).toLocaleString("en-IN");
@@ -430,13 +477,16 @@ export default function HydrantEstimatorPage() {
   const [nextStepInputM, setNextStepInputM] = useState<number>(30);
 
   // Step 3: Plain-English Building & Safety Requirements (auto-assigns technical values)
-  const [occupancy, setOccupancy] = useState<OccupancyKey>("moderate");
+  const [occupancy, setOccupancy] = useState<OccupancyKey>("hotel");
   const [heightPreset, setHeightPreset] = useState<"standard" | "highbay" | "tall">("standard");
   const [criticalBackup, setCriticalBackup] = useState<boolean>(false);
 
   // Step 4 (Asked Last): Project Name & Location
   const [projectName, setProjectName] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
   const [locationFactor, setLocationFactor] = useState<number>(0);
+  const [toolOpen, setToolOpen] = useState(false);
+  const closeTool = useCallback(() => setToolOpen(false), []);
 
   // Step 5: Quote confirmation (default true so Download PDF has zero friction)
   const [reviewed, setReviewed] = useState(true);
@@ -719,7 +769,7 @@ export default function HydrantEstimatorPage() {
     if (step === 2 || step === 3) {
       drawCanvas();
     }
-  }, [drawCanvas, hasImage, step]);
+  }, [drawCanvas, hasImage, step, toolOpen]);
 
   const validateStep = (s: number): string | null => {
     if (s === 1) {
@@ -1401,14 +1451,91 @@ export default function HydrantEstimatorPage() {
     }\nHydrant Posts: ${postCount} (at ${cumulativePostDistancesM.join("m, ")}m)\nPipe: ${totalPipeLengthM.toFixed(
       1
     )} m | Demand: ${hydraulics.mainFlowLpm} LPM @ ${hydraulics.totalPumpHeadM
-    }m Head\nEstimated Range (incl. VAT): NPR ${fmtNpr(boqCalculation.rangeLow)} – ${fmtNpr(
+    }m Head\nContact phone / WhatsApp: ${contactPhone || "Not provided"}\nEstimated Range (incl. VAT): NPR ${fmtNpr(boqCalculation.rangeLow)} – ${fmtNpr(
       boqCalculation.rangeHigh
     )}`
   );
 
+  if (!toolOpen) {
+    return (
+      <div className="min-h-screen bg-ivory-100">
+        <Navbar />
+        <main className="pt-32 pb-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <header className="max-w-3xl">
+              <span className="mb-4 inline-block rounded-full border border-burgundy-200 bg-burgundy-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-burgundy-700">
+                Preliminary Estimate Tool
+              </span>
+              <h1 className="text-4xl font-bold tracking-tight text-burgundy-900 sm:text-5xl">
+                Fire Hydrant System Cost Estimator Nepal
+              </h1>
+              <p className="mt-4 text-lg leading-relaxed text-gray-700">
+                Build a preliminary supply-and-installation budget for a single-floor hydrant layout. Add a plan, place the tank and pump, draw pipe routes, review estimated hydraulics, and prepare a quote summary.
+              </p>
+              <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold leading-relaxed text-amber-900">
+                Important scope limit: this calculator is a single-floor, top-view estimate. It does not design multi-storey risers or replace building-specific fire-engineering calculations. Most multi-storey projects need a site survey and a separate engineered design.
+              </p>
+              <button
+                type="button"
+                onClick={() => setToolOpen(true)}
+                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-burgundy-700 px-6 py-3 font-semibold text-white hover:bg-burgundy-800"
+              >
+                Open hydrant estimator <ArrowRight className="h-4 w-4" />
+              </button>
+            </header>
+
+            <section className="mt-12 grid gap-8 lg:grid-cols-2">
+              <div className="rounded-2xl border border-ivory-300 bg-white p-6">
+                <h2 className="text-xl font-bold text-burgundy-900">What it estimates</h2>
+                <p className="mt-2 text-sm leading-relaxed text-gray-700">
+                  The five-step tool records the project and facility type, tank/pump position, pipe route, estimated demand, and a preliminary bill of quantities. It includes local rate assumptions, VAT, and a six-percent logistics allowance for locations outside Kathmandu Valley.
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-gray-700">
+                  The facility presets are broad reference profiles. A school, hospital, residence, office, or high-hazard process can have different risk and occupancy requirements; verify the assumptions and final equipment sizing for the actual use.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-ivory-300 bg-white p-6">
+                <h2 className="text-xl font-bold text-burgundy-900">Standards, scope, and privacy</h2>
+                <p className="mt-2 text-sm leading-relaxed text-gray-700">
+                  The estimate currently uses IS 3844 and IS 13039 as preliminary reference inputs. These are Indian standards, not Nepal code approval and not a substitute for NBC 107, applicable NFPA provisions, or local authority requirements. A competent Nepal fire-safety engineer must verify the design.
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-gray-700">
+                  Civil construction, tank construction, and electrical supply are excluded. Your inputs stay in this browser session; they are not saved to BolteK servers. Only if you choose WhatsApp at the quote step will a draft containing your project summary and optional phone number be opened for you to review.
+                </p>
+              </div>
+            </section>
+
+            <section className="mt-12 rounded-2xl border border-ivory-300 bg-white p-6 sm:p-8">
+              <h2 className="text-2xl font-bold text-burgundy-900">Hydrant estimator FAQs</h2>
+              <div className="mt-5 grid gap-5 md:grid-cols-2">
+                <div>
+                  <h3 className="font-bold text-burgundy-900">Can I estimate a multi-storey building?</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-gray-700">No. This tool models one floor in top view and does not size risers between floors. Request an engineered assessment for multi-storey buildings.</p>
+                </div>
+                <div>
+                  <h3 className="font-bold text-burgundy-900">Why does it refer to Indian IS standards?</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-gray-700">IS 3844 and IS 13039 currently supply reference inputs for this preliminary estimate. They do not establish Nepal compliance; the final design must be checked against NBC 107, applicable NFPA requirements, and local authority direction.</p>
+                </div>
+                <div>
+                  <h3 className="font-bold text-burgundy-900">Does the estimate include all project costs?</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-gray-700">No. Civil works, tank construction, electrical supply, site-specific requirements, and final engineering are excluded. The displayed budget is preliminary and subject to a survey.</p>
+                </div>
+                <div>
+                  <h3 className="font-bold text-burgundy-900">How do I send the estimate to BolteK?</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-gray-700">Enter an optional phone or WhatsApp number on the quote screen and select WhatsApp. It opens a draft addressed to BolteK with your project and estimate summary; you choose whether to send it.</p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-ivory-100 flex flex-col">
-      <main className="flex-1 py-4 px-4 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto flex flex-col">
+    <ToolModal title="Single-Floor Fire Hydrant Estimator" onClose={closeTool}>
+      <main className="py-4 px-4 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto flex flex-col">
         {/* Clean Tab-Based Stage Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <Link
@@ -1503,6 +1630,9 @@ export default function HydrantEstimatorPage() {
                         </option>
                       ))}
                     </select>
+                    <p className="mt-1 text-[11px] leading-relaxed text-gray-500">
+                      These are broad presets, not use-specific calculations. Verify occupant load, hazard, and code requirements for the actual facility.
+                    </p>
                   </div>
 
                   <div>
@@ -2072,6 +2202,25 @@ export default function HydrantEstimatorPage() {
                   </span>
                 </div>
 
+                <label className="block max-w-md">
+                  <span className="mb-1.5 block text-xs font-semibold text-gray-700">
+                    Your phone / WhatsApp number (optional)
+                  </span>
+                  <span className="relative block">
+                    <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                    <input
+                      type="tel"
+                      value={contactPhone}
+                      onChange={(event) => setContactPhone(event.target.value)}
+                      placeholder="+977 98XXXXXXXX"
+                      className="w-full rounded-xl border border-ivory-300 bg-white py-2.5 pl-10 pr-3.5 text-sm"
+                    />
+                  </span>
+                  <span className="mt-1 block text-[11px] text-gray-500">
+                    Included only in the WhatsApp draft if you choose to open it.
+                  </span>
+                </label>
+
                 <div className="overflow-x-auto max-h-[38vh] overflow-y-auto border border-ivory-200 rounded-xl bg-white/90">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead className="sticky top-0 bg-ivory-50 z-10">
@@ -2172,10 +2321,11 @@ export default function HydrantEstimatorPage() {
                         href={`https://wa.me/9779766866032?text=${whatsappSummary}`}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label="Send hydrant estimate to BolteK on WhatsApp"
                         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-semibold transition-colors"
                       >
                         <MessageCircle className="w-3.5 h-3.5" />
-                        <span>WhatsApp</span>
+                        <span>Send estimate to BolteK</span>
                       </a>
                     </div>
                   </div>
@@ -2200,6 +2350,6 @@ export default function HydrantEstimatorPage() {
           </p>
         </div>
       </main>
-    </div>
+    </ToolModal>
   );
 }

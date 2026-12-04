@@ -1,20 +1,22 @@
 "use client";
 import { useState, useEffect } from 'react';
 import { useAuth } from '../lib/AuthContext';
-import { LogOut, AlertCircle, Loader, FileText, Briefcase, ShoppingBag, BookOpen } from 'lucide-react';
+import { LogOut, AlertCircle, Loader, FileText, Briefcase, ShoppingBag, BookOpen, Download } from 'lucide-react';
 import BlogManager from './BlogManager';
 import QuotationManager from './QuotationManager';
 import PortfolioManager from './PortfolioManager';
 import ProductManager from './ProductManager';
 import BoltekpediaManager from './BoltekpediaManager';
+import EducationResourcesManager from './EducationResourcesManager';
 
-type TabType = 'boltekpedia' | 'quotations' | 'portfolio' | 'blogs' | 'products';
+type TabType = 'boltekpedia' | 'quotations' | 'portfolio' | 'blogs' | 'products' | 'resources';
 
 const tabs = [
   { id: 'boltekpedia', label: 'Boltekpedia (CSV/DB)', icon: BookOpen },
   { id: 'quotations', label: 'Quotations', icon: FileText },
   { id: 'portfolio', label: 'Portfolio', icon: Briefcase },
   { id: 'blogs', label: 'Blogs', icon: BookOpen },
+  { id: 'resources', label: 'Resources & Downloads', icon: Download },
   { id: 'products', label: 'Shop Products', icon: ShoppingBag },
 ];
 
@@ -192,6 +194,7 @@ export default function JobPage() {
         {activeTab === 'quotations' && <QuotationManager />}
         {activeTab === 'portfolio' && <PortfolioManager />}
         {activeTab === 'blogs' && <BlogManager />}
+        {activeTab === 'resources' && <EducationResourcesManager />}
         {activeTab === 'products' && <ProductManager />}
       </main>
     </div>

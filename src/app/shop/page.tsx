@@ -10,7 +10,13 @@ export const metadata: Metadata = {
   title: 'Fire Fighting Equipment Shop Nepal | Fire Extinguishers & Alarms | BolteK',
   description: 'Buy certified fire fighting equipment in Nepal. Premium fire extinguishers, UL-listed fire doors, smoke detectors, addressable fire alarm panels, and safety gear.',
   keywords: ["boltek", "boltek enterprise", "boltekenterprise", "boltek shop", "buy fire extinguisher nepal", "fire door price nepal", "smoke detector nepal"],
-  alternates: { canonical: 'https://boltekenterprise.com/shop' }
+  alternates: { canonical: 'https://boltekenterprise.com.np/shop' },
+  openGraph: {
+    type: 'website',
+    url: 'https://boltekenterprise.com.np/shop',
+    title: 'Fire Fighting Equipment Shop Nepal | Fire Extinguishers & Alarms | BolteK',
+    description: 'Buy fire fighting equipment in Nepal, including fire extinguishers, fire doors, smoke detectors, alarm panels, and safety gear.',
+  },
 };
 
 export interface ShopProduct {
@@ -58,7 +64,20 @@ async function getProducts(): Promise<ShopProduct[]> {
 export default async function Page() {
   const products = await getProducts();
   return (
-    <Suspense fallback={<div className="min-h-screen bg-ivory" />}>
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-ivory px-4 pt-32 pb-20 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <h1 className="text-3xl font-bold tracking-tight text-burgundy-900 sm:text-4xl lg:text-5xl">
+              Fire Safety Equipment Shop
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-600 sm:text-base">
+              Browse certified fire protection equipment and safety gear across Nepal.
+            </p>
+          </div>
+        </main>
+      }
+    >
       <ShopPage initialProducts={products} />
     </Suspense>
   );

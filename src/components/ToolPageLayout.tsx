@@ -47,9 +47,9 @@ export default function ToolPageLayout({
 
           <div className="mt-8 rounded-2xl bg-burgundy-900 text-white p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-bold">Need a Certified Engineering Assessment?</h2>
+              <h2 className="text-lg font-bold">Need a professional site review?</h2>
               <p className="text-sm text-ivory-200 mt-1">
-                Our team provides Nepal Building Code &amp; NFPA-compliant site inspections, BOQs, and installations.
+                Ask our team to review your building and advise on next steps. Final design and code requirements depend on the site and applicable authority guidance.
               </p>
             </div>
             <Link

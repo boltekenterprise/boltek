@@ -91,7 +91,13 @@ export async function generateMetadata(
     title: `${product.title} | Buy Fire Safety Equipment Nepal`,
     description: product.details || product.title,
     alternates: {
-      canonical: `https://boltekenterprise.com/shop/${params.id}`,
+      canonical: `https://boltekenterprise.com.np/shop/${params.id}`,
+    },
+    openGraph: {
+      type: "website",
+      url: `https://boltekenterprise.com.np/shop/${params.id}`,
+      title: `${product.title} | Buy Fire Safety Equipment Nepal`,
+      description: product.details || product.title,
     },
   };
 }

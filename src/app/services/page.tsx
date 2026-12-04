@@ -33,6 +33,13 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://boltekenterprise.com.np/services",
   },
+  openGraph: {
+    type: "website",
+    url: "https://boltekenterprise.com.np/services",
+    title: "Fire Protection Engineering Services Nepal | BolteK Enterprise",
+    description:
+      "Authentic fire protection engineering in Nepal. BolteK Enterprise designs, installs, tests, and maintains NBC & NFPA-compliant fire hydrant, sprinkler, alarm, and suppression systems.",
+  },
 };
 
 const PHASE_ORDER: {

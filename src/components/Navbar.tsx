@@ -49,10 +49,7 @@ const navLinks: NavLink[] = [
     href: '/education',
     items: [
       { label: 'Boltekpedia (A–Z)', href: '/education/boltekpedia' },
-      { label: 'Articles', href: '/education/articles' },
-      { label: 'Recorded Courses', href: '/education/courses' },
-      { label: 'Workshops & Trainings', href: '/education/workshops' },
-      { label: 'How-To Guides', href: '/education/guides' },
+      { label: 'Blogs', href: '/education/blogs' },
       { label: 'Resources & Downloads', href: '/education/resources' },
     ],
   },
@@ -63,7 +60,6 @@ const navLinks: NavLink[] = [
       { label: 'All Tools Hub', href: '/tools' },
       { label: 'Fire Hydrant Estimator', href: '/tools/hydrant-estimator' },
       { label: 'Fire Risk Assessment', href: '/tools/fire-risk-assessment' },
-      { label: 'Extinguisher Selection & Placement', href: '/tools/extinguisher-selector' },
     ],
   },
   {

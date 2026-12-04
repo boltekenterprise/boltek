@@ -1,16 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { jsPDF } from "jspdf";
 import {
   ArrowLeft,
   ArrowRight,
   ClipboardCheck,
   FileDown,
+  MessageCircle,
   Plus,
   Trash2,
 } from "lucide-react";
-import ToolPageLayout from "@/components/ToolPageLayout";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import ToolModal from "@/components/ToolModal";
 
 type Answer = "" | "yes" | "no" | "na";
 type TabId =
@@ -267,6 +270,8 @@ export default function FireRiskAssessmentPage() {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [actions, setActions] = useState<ActionItem[]>([]);
   const [downloadError, setDownloadError] = useState("");
+  const [toolOpen, setToolOpen] = useState(false);
+  const closeTool = useCallback(() => setToolOpen(false), []);
 
   const allQuestions = CHECKLIST_GROUPS.flatMap((group) => group.questions);
   const yesCount = allQuestions.filter((question) => answers[question.id] === "yes").length;
@@ -522,6 +527,12 @@ export default function FireRiskAssessmentPage() {
         "Review this assessment regularly and whenever significant changes, a fire or near miss, changed stock levels, or new dangerous substances may affect fire risk.",
         { fontSize: 8.5 }
       );
+      ensureSpace(18);
+      drawSectionTitle("Checklist source and scope");
+      writeWrapped(
+        "Adapted from the Ministry of Housing, Communities and Local Government (UK), Fire safety risk assessment: 5-step checklist, updated 20 January 2025. Licensed under the Open Government Licence v3.0 except third-party material. The source applies to England; this report is a screening record, not Nepal compliance approval. Source: gov.uk/government/publications/fire-safety-risk-assessment-5-step-checklist.",
+        { fontSize: 7.5 }
+      );
 
       const pageCount = doc.getNumberOfPages();
       for (let page = 1; page <= pageCount; page += 1) {
@@ -611,20 +622,118 @@ export default function FireRiskAssessmentPage() {
   );
 
   const currentTab = TABS[activeTabIndex];
+  const inspectionMessage = encodeURIComponent([
+    "Hello BolteK, I would like to request a fire safety site inspection.",
+    `Organisation: ${details.clientName || "Not provided"}`,
+    `Premises: ${details.premisesAddress || "Not provided"}`,
+    `Assessment date: ${details.assessmentDate || "Not provided"}`,
+    `Checklist: ${answeredCount}/${TOTAL_QUESTIONS} answered; ${noCount} items marked No.`,
+    "I have reviewed these details and am choosing to send them to BolteK.",
+  ].join("\n"));
+  const inspectionUrl = `https://wa.me/9779766866032?text=${inspectionMessage}`;
+
+  if (!toolOpen) {
+    return (
+      <div className="min-h-screen bg-ivory-100">
+        <Navbar />
+        <main className="pt-32 pb-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <header className="max-w-3xl">
+              <span className="mb-4 inline-block rounded-full border border-burgundy-200 bg-burgundy-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-burgundy-700">
+                Free Building Safety Tool
+              </span>
+              <h1 className="text-4xl font-bold tracking-tight text-burgundy-900 sm:text-5xl">
+                Fire Risk Assessment Checklist &amp; PDF Report
+              </h1>
+              <p className="mt-4 text-lg leading-relaxed text-gray-700">
+                A practical fire-safety screening checklist for building owners, tenants, facility managers, and safety teams in Nepal. Record site details, review hazards, assign actions, and create a PDF summary.
+              </p>
+              <button
+                type="button"
+                onClick={() => setToolOpen(true)}
+                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-burgundy-700 px-6 py-3 font-semibold text-white hover:bg-burgundy-800"
+              >
+                Start the assessment <ArrowRight className="h-4 w-4" />
+              </button>
+            </header>
+
+            <section className="mt-12 grid gap-8 lg:grid-cols-2">
+              <div className="rounded-2xl border border-ivory-300 bg-white p-6">
+                <h2 className="text-xl font-bold text-burgundy-900">What the checklist covers</h2>
+                <p className="mt-2 text-sm leading-relaxed text-gray-700">
+                  The assessment has {TOTAL_QUESTIONS} checks across seven screens: premises, fire hazards, people at risk, evaluation and action, recording and training, review, and the final action plan/PDF. The five report steps map to screens 2–6; the premises screen records context and the final screen compiles the action plan.
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-gray-700">
+                  Checklist source: the UK Ministry of Housing, Communities and Local Government’s{" "}
+                  <a
+                    href="https://www.gov.uk/government/publications/fire-safety-risk-assessment-5-step-checklist"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-burgundy-700 underline"
+                  >
+                    Fire safety risk assessment: 5-step checklist
+                  </a>
+                  , licensed under the{" "}
+                  <a
+                    href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-burgundy-700 underline"
+                  >
+                    Open Government Licence v3.0
+                  </a>{" "}
+                  except third-party material. The source applies to England; this adaptation is for initial screening only, not Nepal compliance approval. Confirm requirements against NBC 107 and local authority guidance.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-ivory-300 bg-white p-6">
+                <h2 className="text-xl font-bold text-burgundy-900">Who is it for?</h2>
+                <p className="mt-2 text-sm leading-relaxed text-gray-700">
+                  Owners, tenants, and building teams can use the plain-language questions to spot issues such as blocked exits, unsafe storage, missing alarms, and overdue maintenance. A competent fire-safety professional should verify findings and decide what corrective work is needed.
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-gray-700">
+                  Allow time to walk through the premises and record observations. The tool does not submit answers to a BolteK backend or persist them; they remain in this browser session. The PDF is generated on your device. The inspection request includes selected details only when you choose to open WhatsApp, where you can review the draft before sending it.
+                </p>
+              </div>
+            </section>
+
+            <section className="mt-12 rounded-2xl border border-ivory-300 bg-white p-6 sm:p-8">
+              <h2 className="text-2xl font-bold text-burgundy-900">Fire risk assessment FAQs</h2>
+              <div className="mt-5 grid gap-5 md:grid-cols-2">
+                <div>
+                  <h3 className="font-bold text-burgundy-900">Is this an official fire inspection?</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-gray-700">No. It is an initial screening and record-keeping aid, not an authority approval, engineering certification, or replacement for an on-site professional assessment.</p>
+                </div>
+                <div>
+                  <h3 className="font-bold text-burgundy-900">How do seven screens relate to five report steps?</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-gray-700">Premises captures site context; screens 2–6 cover hazards, people, evaluation, recording/planning, and review; screen 7 gathers the action plan and PDF output.</p>
+                </div>
+                <div>
+                  <h3 className="font-bold text-burgundy-900">Is the information saved or shared?</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-gray-700">The tool does not submit answers to a BolteK backend or persist them. They stay in the current browser session unless you choose to open the WhatsApp inspection request.</p>
+                </div>
+                <div>
+                  <h3 className="font-bold text-burgundy-900">Can a property owner or tenant use it?</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-gray-700">Yes. The questions are written for both building teams and non-specialists. Ask a qualified professional or local authority to confirm technical and code requirements.</p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
-    <ToolPageLayout
-      title="Fire Risk Assessment"
-      subtitle="Complete a site-based fire safety assessment, record findings and prepare a client-ready report."
-      badge="Site Assessment Tool"
-    >
+    <ToolModal title="Fire Risk Assessment" onClose={closeTool}>
+      <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-8">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ivory-300 bg-ivory-50 p-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-burgundy-100 text-burgundy-700">
             <ClipboardCheck className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-sm font-bold text-burgundy-900">Five-step fire risk assessment</p>
+            <p className="text-sm font-bold text-burgundy-900">Seven-section fire risk assessment</p>
             <p className="text-xs text-gray-600">
               {answeredCount} / {TOTAL_QUESTIONS} checklist items complete
             </p>
@@ -871,18 +980,32 @@ export default function FireRiskAssessmentPage() {
                 <div>
                   <h3 className="text-sm font-bold text-burgundy-900">Client assessment document</h3>
                   <p className="mt-1 text-xs leading-relaxed text-gray-700">
-                    Downloads the premises details, all checklist responses, inspection notes, action plan and review record with BolteK branding.
+                    Generate a local PDF with premises details, checklist responses, notes, actions, and review record.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={downloadPdf}
-                  className="inline-flex items-center gap-2 rounded-xl bg-scarlet-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-scarlet-700"
-                >
-                  <FileDown className="h-4 w-4" />
-                  Download PDF
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={downloadPdf}
+                    className="inline-flex items-center gap-2 rounded-xl bg-scarlet-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-scarlet-700"
+                  >
+                    <FileDown className="h-4 w-4" />
+                    Download PDF
+                  </button>
+                  <a
+                    href={inspectionUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#20bd5a]"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Request Site Inspection
+                  </a>
+                </div>
               </div>
+              <p className="mt-3 text-xs leading-relaxed text-gray-600">
+                The WhatsApp link opens a draft containing the premises details and checklist summary shown above. Nothing is sent until you review and send it.
+              </p>
               {downloadError && (
                 <p role="alert" className="mt-3 rounded-lg border border-scarlet-300 bg-white px-3 py-2 text-sm text-scarlet-800">
                   {downloadError}
@@ -921,8 +1044,9 @@ export default function FireRiskAssessmentPage() {
       </div>
 
       <p className="mt-5 text-xs leading-relaxed text-gray-500">
-        Checklist adapted from the provided five-step fire risk assessment guidance. Consider ignition sources, combustible materials, people at risk, escape and warning systems, fire protection, staff training, maintenance and regular review.
+        BolteK’s screening checklist is not an official inspection or certification. Confirm all findings against NBC 107, applicable local requirements, and advice from a competent fire-safety professional.
       </p>
-    </ToolPageLayout>
+      </main>
+    </ToolModal>
   );
 }

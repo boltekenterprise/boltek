@@ -78,7 +78,13 @@ export async function generateMetadata(
     title: `${blog.title} | BolteK Enterprise`,
     description: blog.excerpt || blog.title,
     alternates: {
-      canonical: `https://boltekenterprise.com/education/blogs/${params.slug}`,
+      canonical: `https://boltekenterprise.com.np/education/${params.slug}`,
+    },
+    openGraph: {
+      type: "article",
+      url: `https://boltekenterprise.com.np/education/${params.slug}`,
+      title: `${blog.title} | BolteK Enterprise`,
+      description: blog.excerpt || blog.title,
     },
   };
 }

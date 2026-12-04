@@ -1,7 +1,7 @@
 # BolteK Enterprise - Admin Portal Setup Guide
 
 ## Overview
-The `/job` page provides a private admin portal for managing quotations and internal tasks. It's protected with Firebase authentication and restricted to authorized administrators only.
+The `/job` page provides a private admin portal for managing blogs, education downloads, quotations, and internal tasks. It's protected with Firebase authentication and restricted to verified administrators.
 
 ---
 
@@ -46,6 +46,12 @@ To prevent permission errors during admin authorization checks, you must configu
 2. Go to the **Rules** tab at the top.
 3. Replace the default rules with the rules defined in the [firestore.rules](file:///d:/SAAS/BolteK/firestore.rules) file in the root of the project.
 4. Click **Publish** to save and apply the rules.
+
+## Step 3.6: Enable Firebase Storage and configure its rules
+
+1. In Firebase Console, enable **Storage** for the project.
+2. Open **Storage → Rules** and publish the rules from the [storage.rules](./storage.rules) file.
+3. These rules allow public downloads of education PDFs while restricting uploads and deletes to verified administrators. PDF uploads are limited to 20 MB.
 
 ---
 
@@ -103,6 +109,11 @@ VITE_FIREBASE_APP_ID=your_app_id
 - ✅ Track status: Pending, In Progress, Completed, On Hold
 - ✅ Set due dates
 - ✅ Filter tasks by status
+
+### Education Content
+- Create and manage blog posts in the **Blogs** tab.
+- Upload and remove PDF resources in **Resources & Downloads**.
+- Uploaded resources appear on the public `/education/resources` page.
 
 ---
 

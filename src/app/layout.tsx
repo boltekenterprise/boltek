@@ -3,6 +3,7 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://boltekenterprise.com.np"),
   title: "BolteK Enterprise Pvt. Ltd. | Fire Protection Company Nepal | Fire Hydrant, Sprinkler & Alarm Systems",
   description: "BolteK Enterprise Pvt. Ltd. is Nepal's leading fire protection company. We specialize in fire hydrant system design & installation, fire alarm systems, sprinkler systems, fire suppression, and fire safety training. Serving Kathmandu, Nepal and beyond.",
   keywords: [
@@ -27,12 +28,8 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
-  alternates: {
-    canonical: "https://boltekenterprise.com.np",
-  },
   openGraph: {
     type: "website",
-    url: "https://boltekenterprise.com.np",
     title: "BolteK Enterprise | Nepal's Leading Fire Protection Company",
     description: "Fire hydrant systems, sprinklers, alarms, suppression & safety training across Nepal. Serving hotels, hospitals, offices & industries.",
   }

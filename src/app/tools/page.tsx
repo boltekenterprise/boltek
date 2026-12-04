@@ -6,7 +6,6 @@ import Link from "next/link";
 import {
   Droplets,
   ShieldAlert,
-  Flame,
   ArrowRight,
   ShieldCheck,
 } from "lucide-react";
@@ -21,14 +20,8 @@ const TOOLS = [
   {
     title: "Fire Risk Assessment",
     href: "/tools/fire-risk-assessment",
-    description: "Complete a five-step site inspection, document fire safety findings, assign corrective actions, and download a client-ready PDF.",
+    description: "Complete a seven-section fire safety checklist, record findings, assign corrective actions, and download a PDF summary.",
     icon: ShieldAlert,
-  },
-  {
-    title: "Extinguisher Selection & Placement",
-    href: "/tools/extinguisher-selector",
-    description: "Choose an extinguisher based on the room or fire hazard.",
-    icon: Flame,
   },
 ];
 

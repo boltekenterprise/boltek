@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   FolderTree,
   ExternalLink,
-  ChevronRight,
   ShieldCheck,
   BookOpen,
   Wrench,
@@ -33,7 +32,7 @@ const SITE_STRUCTURE: PageSectionInfo[] = [
     pageTitle: "Education & Knowledge Base",
     hubHref: "/education",
     icon: BookOpen,
-    description: "Educational portal with glossary, articles, video courses, workshops, and downloadable materials.",
+    description: "Educational portal with a glossary, blogs, and downloadable resources.",
     subpages: [
       {
         name: "Boltekpedia (A–Z Glossary)",
@@ -42,34 +41,16 @@ const SITE_STRUCTURE: PageSectionInfo[] = [
         tabs: ["All Terms", "Search", "Detail View: /[term]"],
       },
       {
-        name: "Articles & Insights",
-        href: "/education/articles",
-        description: "Safety insights, maintenance advice, and best practices for Nepal.",
-        tabs: ["Recent Articles", "Detail View: /[post]"],
+        name: "Blogs",
+        href: "/education/blogs",
+        description: "Fire safety insights, how-to guides, and expert advice.",
+        tabs: ["Recent Blogs", "How-To Blogs", "Detail View: /[post]"],
       },
       {
-        name: "Recorded Courses",
-        href: "/education/courses",
-        description: "Structured video courses on fire awareness, warden duties, and pump operations.",
-        tabs: ["Course List", "Syllabus / Modules", "Detail View: /[course]"],
-      },
-      {
-        name: "Workshops & Trainings",
-        href: "/education/workshops",
-        description: "On-site corporate, industrial, and school live-fire and evacuation sessions.",
-        tabs: ["Corporate", "Industrial", "School & Community"],
-      },
-      {
-        name: "How-To Guides & Standards",
-        href: "/education/guides",
-        description: "Long-form NBC 107 and NFPA standard explainers.",
-        tabs: ["Guide Index", "Step-by-Step View: /[guide]"],
-      },
-      {
-        name: "Downloadable Resources",
+        name: "Resources & Downloads",
         href: "/education/resources",
-        description: "Free printable checklists, evacuation templates, and PASS posters.",
-        tabs: ["Checklists", "Templates", "Safety Posters"],
+        description: "Downloadable PDF checklists, templates, and safety resources.",
+        tabs: ["PDF Downloads"],
       },
     ],
   },
@@ -126,12 +107,6 @@ const SITE_STRUCTURE: PageSectionInfo[] = [
         href: "/tools/drill-planner",
         description: "Warden ratios and target evacuation time calculator.",
         tabs: ["Occupancy Inputs", "Warden Requirements"],
-      },
-      {
-        name: "Extinguisher Selector",
-        href: "/tools/extinguisher-selector",
-        description: "Match fire classes and areas to the proper extinguishing agent.",
-        tabs: ["Office / Home", "Server Room", "Kitchen", "Flammable"],
       },
       {
         name: "Pump & Tank Sizing",

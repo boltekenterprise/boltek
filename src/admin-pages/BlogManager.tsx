@@ -36,7 +36,7 @@ export default function BlogManager() {
           createdAt: serverTimestamp(),
         });
       }
-      alert('Fire safety guides seeded successfully!');
+      alert('Sample fire safety blogs seeded successfully!');
       fetchBlogs();
     } catch (err) {
       console.error('Error seeding blogs:', err);
@@ -123,7 +123,7 @@ export default function BlogManager() {
             disabled={seeding}
             className="bg-gray-100 hover:bg-gray-200 border border-gray-300 text-gray-700 px-3 py-2 rounded-md text-sm transition-all disabled:opacity-50"
           >
-            {seeding ? 'Seeding...' : 'Seed Sample Guides'}
+            {seeding ? 'Seeding...' : 'Seed Sample Blogs'}
           </button>
           <button
             onClick={() => resetForm()}
