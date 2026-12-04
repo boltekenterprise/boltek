@@ -17,7 +17,7 @@ service cloud.firestore {
       allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
       
       // Allow registration (creating own document with pending role)
-      allow create: if isSignedIn() && request.auth.uid == userId && request.resource.data.role == 'pending';
+      allow create: if isSignedIn() &&       firebase deploy --only firestore:rules --project boltek-701f4      firebase deploy --only firestore:rules --project boltek-701f4      firebase deploy --only firestore:rules --project boltek-701f4request.auth.uid == userId && request.resource.data.role == 'pending';
       
       // Only admins can update (change roles) or delete profiles
       allow update, delete: if isAdmin();
