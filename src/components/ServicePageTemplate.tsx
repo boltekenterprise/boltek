@@ -19,6 +19,7 @@ import {
   PhoneCall,
   FileCheck,
 } from 'lucide-react';
+import RelatedResources from '@/components/RelatedResources';
 
 interface ServicePageTemplateProps {
   service: ServiceData;
@@ -99,6 +100,41 @@ export default function ServicePageTemplate({ service }: ServicePageTemplateProp
             
             {/* Left Column - Main Details (2 cols) */}
             <div className="lg:col-span-2 space-y-12">
+
+              {service.slug === 'amc-fire-safety-equipment' && (
+                <section
+                  aria-labelledby="extinguisher-refilling-rates"
+                  className="bg-white p-6 sm:p-8 border border-stone-300 shadow-sm"
+                >
+                  <h2
+                    id="extinguisher-refilling-rates"
+                    className="font-heading font-bold text-2xl sm:text-3xl text-stone-950 mb-2"
+                  >
+                    Fire Extinguisher Refilling Rates
+                  </h2>
+                  <p className="text-stone-700 text-sm sm:text-base mb-6">
+                    Refilling is NPR 500 per kg for both extinguisher types.
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {['ABC Dry Powder', 'CO2'].map((type) => (
+                      <div
+                        key={type}
+                        className="border border-stone-200 bg-stone-50 p-5"
+                      >
+                        <h3 className="font-heading font-bold text-lg text-stone-950">
+                          {type}
+                        </h3>
+                        <p className="mt-2 text-2xl font-black text-[#6B1724]">
+                          NPR 500 <span className="text-base font-semibold">/ kg</span>
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mt-4 text-sm text-stone-700">
+                    Rates are per kilogram of extinguisher charge. Each cylinder is inspected before refilling.
+                  </p>
+                </section>
+              )}
               
               {/* What We Do */}
               <section className="bg-white p-6 sm:p-8 border border-stone-300 shadow-sm rounded-none">
@@ -114,13 +150,27 @@ export default function ServicePageTemplate({ service }: ServicePageTemplateProp
                 </div>
               </section>
 
+              {service.specialtySections?.map((section) => (
+                <section
+                  key={section.heading}
+                  className="bg-white p-6 sm:p-8 border border-stone-300 shadow-sm"
+                >
+                  <h2 className="font-heading font-bold text-2xl sm:text-3xl text-stone-950 mb-4">
+                    {section.heading}
+                  </h2>
+                  <p className="text-stone-800 leading-relaxed text-base sm:text-lg">
+                    {section.body}
+                  </p>
+                </section>
+              ))}
+
               {/* Step-by-Step Process */}
               <section className="bg-white p-6 sm:p-8 border border-stone-300 shadow-sm rounded-none">
                 <h2 className="font-heading font-bold text-2xl sm:text-3xl text-stone-950 mb-2">
                   Execution &amp; Implementation Process
                 </h2>
                 <p className="text-stone-700 text-sm sm:text-base mb-6 font-sans font-medium">
-                  Structured workflow ensuring high quality, safety compliance, and seamless installation.
+                  The project process covers planning, installation, and applicable safety checks.
                 </p>
                 <div className="grid grid-cols-1 gap-6">
                   {service.processSteps.map((step, idx) => (
@@ -141,7 +191,7 @@ export default function ServicePageTemplate({ service }: ServicePageTemplateProp
               {/* Why Choose BolteK */}
               <section className="bg-white p-6 sm:p-8 border border-stone-300 shadow-sm rounded-none">
                 <h2 className="font-heading font-bold text-2xl sm:text-3xl text-stone-950 mb-4">
-                  Why Choose BolteK Enterprise?
+                  Project Support
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {service.whyBoltek.map((point, idx) => (
@@ -206,7 +256,7 @@ export default function ServicePageTemplate({ service }: ServicePageTemplateProp
                     Need Custom Guidance?
                   </h3>
                   <p className="text-white text-sm sm:text-base mb-6 leading-relaxed font-sans font-normal">
-                    Contact our licensed engineers in Nepal for a tailored fire safety design &amp; site visit.
+                    Contact our team in Nepal to discuss a fire safety design or site visit.
                   </p>
                   <a
                     href={`https://wa.me/9779766866032?text=${encodeURIComponent(service.whatsappMessage)}`}
@@ -306,6 +356,10 @@ export default function ServicePageTemplate({ service }: ServicePageTemplateProp
             </div>
           </section>
 
+          <RelatedResources
+            context={`${service.slug} ${service.h1} ${service.heroSubtext}`}
+            currentKind="service"
+          />
         </div>
       </main>
 

@@ -23,6 +23,7 @@ import {
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ToolModal from "@/components/ToolModal";
+import RelatedResources from "@/components/RelatedResources";
 
 type ToolMode = "tank" | "pump" | "pipe";
 type Point = [number, number];
@@ -1526,6 +1527,10 @@ export default function HydrantEstimatorPage() {
                 </div>
               </div>
             </section>
+            <RelatedResources
+              context="fire hydrant system cost estimator Nepal hose reel"
+              currentKind="tool"
+            />
           </div>
         </main>
         <Footer />

@@ -10,6 +10,7 @@ import {
   ArrowRight,
   GraduationCap,
 } from "lucide-react";
+import RelatedResources from "@/components/RelatedResources";
 
 const EDUCATION_SECTIONS = [
   {
@@ -79,6 +80,7 @@ export default function EducationHubPage() {
               );
             })}
           </div>
+          <RelatedResources context="fire safety education and knowledge hub" currentKind="blog" />
         </div>
       </main>
       <Footer />

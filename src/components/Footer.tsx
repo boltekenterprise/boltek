@@ -16,6 +16,7 @@ const footerServices = [
 const footerCompany = [
   { label: 'About Us', href: '/about' },
   { label: 'Our Portfolio', href: '/portfolio' },
+  { label: 'Service Locations', href: '/locations' },
   { label: 'Education & Blog', href: '/education' },
   { label: 'Equipment Shop', href: '/shop' },
 ];
@@ -63,7 +64,7 @@ export default function Footer() {
               <img src="/logo.png" alt="BolteK Enterprise Logo" className="h-12 w-auto object-contain brightness-0 invert" />
             </div>
             <p className="text-gray-400 text-sm leading-relaxed mb-5 max-w-sm">
-              BolteK Enterprise Pvt. Ltd. — Nepal's leading fire protection company. On a mission to make Nepal fire-safe through world-class systems, training, and maintenance.
+              BolteK Enterprise Pvt. Ltd. provides fire protection systems, safety training, and maintenance services in Nepal.
             </p>
 
             {/* Contact details */}

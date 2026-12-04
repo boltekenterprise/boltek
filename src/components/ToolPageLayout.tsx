@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import RelatedResources from "@/components/RelatedResources";
 
 interface ToolPageLayoutProps {
   title: string;
@@ -60,6 +61,8 @@ export default function ToolPageLayout({
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
+
+          <RelatedResources context={`${title} ${subtitle}`} currentKind="tool" />
         </div>
       </main>
       <Footer />

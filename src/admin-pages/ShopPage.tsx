@@ -15,8 +15,6 @@ import {
   Tag,
   ArrowUpDown,
 } from 'lucide-react';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
 import { SHOP_CATEGORIES, getSubcategoriesFor, slugifyProduct } from '../lib/shopCategories';
 
 export interface Product {
@@ -193,30 +191,15 @@ export default function ShopPage({ initialProducts }: ShopPageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-ivory-100 flex flex-col">
-      <Navbar />
-
-      <main className="flex-grow pt-32 pb-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Marketplace Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
-            <div>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-burgundy-900 tracking-tight">
-                Fire Safety Equipment Shop
-              </h1>
-              <p className="mt-2 text-gray-600 max-w-2xl text-sm sm:text-base leading-relaxed">
-                Browse certified extinguishers, hydrants, valves, alarms, and safety gear across Nepal.
-                Filter by category, brand, or keyword, or request an instant WhatsApp quote.
-              </p>
-            </div>
-
-            {!loading && (
-              <div className="text-sm font-semibold text-burgundy-800 bg-white px-4 py-2.5 rounded-xl border border-ivory-300 shadow-xs shrink-0">
-                Showing <span className="text-scarlet-600 font-bold">{filteredProducts.length}</span> of{' '}
-                <span>{products.length}</span> products
-              </div>
-            )}
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {!loading && (
+        <div className="mb-5 flex justify-end">
+          <div className="text-sm font-semibold text-burgundy-800 bg-white px-4 py-2.5 rounded-xl border border-ivory-300 shadow-xs shrink-0">
+            Showing <span className="text-scarlet-600 font-bold">{filteredProducts.length}</span> of{' '}
+            <span>{products.length}</span> products
           </div>
+        </div>
+      )}
 
           {/* Search & Sort Top Toolbar */}
           {!loading && products.length > 0 && (
@@ -510,10 +493,6 @@ export default function ShopPage({ initialProducts }: ShopPageProps) {
               </div>
             </div>
           )}
-        </div>
-      </main>
-
-      <Footer />
     </div>
   );
 }

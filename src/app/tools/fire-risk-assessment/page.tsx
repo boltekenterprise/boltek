@@ -14,6 +14,7 @@ import {
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ToolModal from "@/components/ToolModal";
+import RelatedResources from "@/components/RelatedResources";
 
 type Answer = "" | "yes" | "no" | "na";
 type TabId =
@@ -717,6 +718,10 @@ export default function FireRiskAssessmentPage() {
                 </div>
               </div>
             </section>
+            <RelatedResources
+              context="fire risk assessment NBC 107 audit building code compliance"
+              currentKind="tool"
+            />
           </div>
         </main>
         <Footer />

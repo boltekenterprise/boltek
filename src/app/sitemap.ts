@@ -4,6 +4,8 @@ import { db } from '@/lib/firebase';
 import { SERVICES_DATA } from '@/data/services.data';
 import { ARTICLES, GUIDES } from '@/lib/educationData';
 import { hardcodedBlogs } from '@/lib/hardcodedBlogs';
+import { SERVICE_LOCATIONS } from '@/data/locations.data';
+import { getProjectsByLocation } from '@/lib/locationProjects';
 
 export const revalidate = 60; // Cache sitemap for 1 minute
 
@@ -22,6 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/tools',
     '/shop',
     '/portfolio',
+    '/locations',
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),
@@ -64,6 +67,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
+  const projectsByLocation = await getProjectsByLocation(SERVICE_LOCATIONS);
+  const locationRoutes = SERVICE_LOCATIONS.filter((location) => (
+    (projectsByLocation?.get(location.slug)?.length ?? 0) > 0
+  )).map((location) => ({
+    url: `${baseUrl}/locations/${location.slug}`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly' as const,
+    priority: 0.7,
+  }));
+
   // Dynamic Blog Routes
   let blogRoutes: MetadataRoute.Sitemap = [];
   try {
@@ -100,6 +113,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticRoutes,
     ...toolRoutes,
     ...serviceRoutes,
+    ...locationRoutes,
     ...staticEducationBlogRoutes,
     ...blogRoutes,
     ...shopRoutes,

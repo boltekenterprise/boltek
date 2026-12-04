@@ -5,24 +5,14 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { db } from '../lib/firebase';
 import { collection, getDocs, doc, getDoc } from 'firebase/firestore';
-
-interface Project {
-  id: string;
-  category: string;
-  type: string;
-  image: string;
-  images?: string[];
-  title: string;
-  client: string;
-  date: string;
-  createdAt?: { seconds: number };
-}
+import type { PortfolioProject as Project } from '@/types/portfolio';
 
 interface PortfolioProps {
   initialProjects?: Project[];
+  initialLoadError?: boolean;
 }
 
-export default function Portfolio({ initialProjects }: PortfolioProps) {
+export default function Portfolio({ initialProjects, initialLoadError = false }: PortfolioProps) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const isHomePage = pathname === '/';
@@ -145,7 +135,7 @@ export default function Portfolio({ initialProjects }: PortfolioProps) {
             </div>
           </div>
 
-          {/* ── Bottom Elite Accent Bar ── */}
+          {/* ── Bottom Accent Bar ── */}
           <div
             className="h-1 w-full transition-all duration-300 group-hover:h-1.5"
             style={{ backgroundColor: '#6B1724' }}
@@ -157,7 +147,8 @@ export default function Portfolio({ initialProjects }: PortfolioProps) {
   PortfolioCard.displayName = 'PortfolioCard';
 
   const [allProjects, setAllProjects] = useState<Project[]>(initialProjects || []);
-  const [loading, setLoading] = useState(!initialProjects);
+  const [loading, setLoading] = useState(initialProjects === undefined && !initialLoadError);
+  const [loadError, setLoadError] = useState(initialLoadError);
   const [bgUrl, setBgUrl] = useState('');
 
   useEffect(() => {
@@ -178,7 +169,7 @@ export default function Portfolio({ initialProjects }: PortfolioProps) {
   }, []);
 
   useEffect(() => {
-    if (initialProjects) return;
+    if (initialProjects !== undefined || initialLoadError) return;
     const fetchProjects = async () => {
       try {
         const snap = await getDocs(collection(db, 'portfolio_projects'));
@@ -191,12 +182,13 @@ export default function Portfolio({ initialProjects }: PortfolioProps) {
         setAllProjects(projects);
       } catch (err) {
         console.error(err);
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
     };
     fetchProjects();
-  }, [initialProjects]);
+  }, [initialProjects, initialLoadError]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -231,14 +223,14 @@ export default function Portfolio({ initialProjects }: PortfolioProps) {
               className="text-xs font-bold uppercase tracking-[0.2em] font-heading"
               style={{ color: '#6B1724' }}
             >
-              Exclusive Installations
+              Project Portfolio
             </span>
             <h2 className="font-heading font-black text-3xl sm:text-4xl lg:text-5xl text-stone-950 mt-2 mb-3 leading-[1.15]">
-              Our Elite <span style={{ color: '#6B1724' }}>Portfolio</span>
+              Fire Safety <span style={{ color: '#6B1724' }}>Projects</span>
             </h2>
             <div className="section-divider mb-3" />
             <p className="text-stone-800 max-w-2xl text-base sm:text-lg leading-relaxed font-normal">
-              World-class fire protection systems engineered for Nepal's most prestigious commercial, healthcare, and industrial projects.
+              Fire protection projects for commercial, healthcare, and industrial buildings across Nepal.
             </p>
           </div>
         </div>
@@ -252,19 +244,14 @@ export default function Portfolio({ initialProjects }: PortfolioProps) {
             />
             <p className="text-stone-600 text-sm font-medium">Loading portfolio from database…</p>
           </div>
+        ) : loadError ? (
+          <div className="text-center py-16 bg-white border border-stone-200 p-8">
+            <p className="text-stone-800 text-base font-semibold">Portfolio projects are temporarily unavailable.</p>
+            <p className="text-stone-600 text-sm mt-1">Please try again later or contact BolteK for project information.</p>
+          </div>
         ) : allProjects.length === 0 ? (
           <div className="text-center py-16 bg-white border border-stone-200 p-8">
-            <p className="text-stone-800 text-base font-semibold">No projects found yet.</p>
-            <p className="text-stone-600 text-sm mt-1">
-              Add projects through the admin portal to see them here.
-            </p>
-            <Link
-              href="/portfolio"
-              className="inline-block mt-4 text-sm font-bold hover:underline"
-              style={{ color: '#6B1724' }}
-            >
-              View Portfolio Page →
-            </Link>
+            <p className="text-stone-800 text-base font-semibold">No portfolio projects are published yet.</p>
           </div>
         ) : !isHomePage ? (
           (() => {

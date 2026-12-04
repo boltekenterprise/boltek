@@ -5,7 +5,6 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Link from "next/link";
 import { ArrowLeft, Download, Loader } from "lucide-react";
-import { RESOURCES } from "@/lib/educationData";
 import { db } from "@/lib/firebase";
 import { collection, getDocs } from "firebase/firestore";
 
@@ -18,15 +17,14 @@ interface DownloadableResource {
   fileName?: string;
 }
 
-const STATIC_RESOURCES: DownloadableResource[] = RESOURCES.map((resource) => ({
-  id: resource.title,
-  title: resource.title,
-  category: resource.type,
-  description: resource.description,
-}));
+const REMOVED_RESOURCE_TITLES = new Set([
+  "monthly fire extinguisher inspection checklist",
+  "office fire evacuation plan template",
+  "pass technique safety poster (a3)",
+]);
 
 export default function ResourcesPage() {
-  const [resources, setResources] = useState<DownloadableResource[]>(STATIC_RESOURCES);
+  const [resources, setResources] = useState<DownloadableResource[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
@@ -45,7 +43,11 @@ export default function ResourcesPage() {
             fileName: typeof data.fileName === "string" ? data.fileName : undefined,
           };
         });
-        setResources([...uploadedResources, ...STATIC_RESOURCES]);
+        setResources(
+          uploadedResources.filter(
+            (resource) => !REMOVED_RESOURCE_TITLES.has(resource.title.trim().toLowerCase()),
+          ),
+        );
       } catch (error) {
         console.error("Error loading education resources:", error);
         setLoadError(true);
@@ -70,7 +72,7 @@ export default function ResourcesPage() {
             Resources &amp; Downloads
           </h1>
           <p className="text-gray-600 mb-8">
-            Fire safety checklists, evacuation templates, and printable resources.
+            Browse the fire-safety downloads currently available from BolteK.
           </p>
 
           {loading && (
@@ -81,6 +83,12 @@ export default function ResourcesPage() {
           {loadError && (
             <p role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
               Some uploaded downloads could not be loaded. Please try again later.
+            </p>
+          )}
+
+          {!loading && !loadError && resources.length === 0 && (
+            <p role="status" className="rounded-xl border border-ivory-300 bg-white p-6 text-sm text-gray-600">
+              No downloadable resources are currently available.
             </p>
           )}
 

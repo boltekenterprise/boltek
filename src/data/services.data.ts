@@ -8,6 +8,11 @@ export interface FAQ {
   answer: string;
 }
 
+export interface SpecialtySection {
+  heading: string;
+  body: string;
+}
+
 export type ServicePhase = 'Assess' | 'Protect' | 'Maintain' | 'Prepare People' | 'Respond & Investigate';
 
 export interface ServiceData {
@@ -18,6 +23,7 @@ export interface ServiceData {
   heroSubtext: string;
   phase: ServicePhase;
   whatWeDo: string[];
+  specialtySections?: SpecialtySection[];
   processSteps: ProcessStep[];
   whyBoltek: string[];
   faqs: FAQ[];
@@ -37,14 +43,20 @@ export const INDUSTRIES_SERVED = [
 export const SERVICES_DATA: ServiceData[] = [
   {
     slug: 'fire-safety-audit-risk-assessment',
-    metaTitle: 'Fire Safety Audit & Risk Assessment Services Nepal | NBC Compliant',
-    metaDescription: 'Professional fire safety audits, hazard evaluations, and life safety assessments for commercial, industrial, and residential properties across Nepal.',
-    h1: 'Comprehensive Fire Safety Audits & Risk Assessment in Nepal',
+    metaTitle: 'Fire Safety Audit in Nepal | NBC 107 Compliance | BolteK',
+    metaDescription: 'Fire safety audit in Nepal for commercial, industrial, and residential buildings. Review fire systems, evacuation provisions, and NBC 107 compliance gaps.',
+    h1: 'Fire Safety Audit in Nepal | Risk Assessment & NBC 107',
     heroSubtext: 'Fire Safety Audit & Risk Assessment is a systematic evaluation of a building’s structural safety, fire loads, life safety provisions, and evacuation readiness. It identifies potential fire hazards, evaluates existing protection systems, and provides actionable engineering recommendations to ensure strict compliance with the National Building Code (NBC) of Nepal and NFPA standards.',
     phase: 'Assess',
     whatWeDo: [
       'Fire Safety Audit & Risk Assessment is a systematic evaluation of a building’s structural safety, fire loads, life safety provisions, and evacuation readiness. It identifies potential fire hazards, evaluates existing protection systems, and provides actionable engineering recommendations to ensure strict compliance with the National Building Code (NBC) of Nepal and NFPA standards.',
       'Secure your facility against structural fire hazards. Contact our engineering team today to schedule your certified Fire Safety Audit.'
+    ],
+    specialtySections: [
+      {
+        heading: 'Nepal Building Code Fire Safety Requirements (NBC 107)',
+        body: 'A fire safety audit in Nepal reviews the building’s applicable NBC 107 provisions, fire detection and firefighting systems, means of egress, maintenance records, and supporting documentation. The report identifies observed gaps and recommended actions; final code interpretation and approvals remain with the relevant authorities.',
+      },
     ],
     processSteps: [
       {
@@ -66,8 +78,8 @@ export const SERVICES_DATA: ServiceData[] = [
     ],
     whyBoltek: [
       'Certified Fire Protection Engineers: Audits conducted by certified life safety experts with extensive field experience in Nepal.',
-      'Actionable Corrective Reports: Receive prioritized risk-mitigation roadmaps complete with engineering recommendations.',
-      'Regulatory & Insurance Compliance: Comprehensive documentation designed to satisfy municipal authority checks and insurance requirements.'
+      'Corrective Reports: Receive prioritized actions and engineering recommendations.',
+      'Documentation for Review: Reports can support municipal or insurance review; confirm submission requirements with the relevant organization.'
     ],
     faqs: [
       {
@@ -84,14 +96,14 @@ export const SERVICES_DATA: ServiceData[] = [
   },
   {
     slug: 'fire-safety-consulting',
-    metaTitle: 'Fire Safety Consulting & NBC/NFPA Compliance | Nepal',
+    metaTitle: 'Fire Safety Consultant Nepal | NBC & NFPA Compliance | BolteK',
     metaDescription: 'Strategic fire safety consulting for architects, developers, and facility managers. End-to-end NBC and NFPA compliance from design to handover.',
-    h1: 'Strategic Fire Safety Consulting & Compliance Services',
-    heroSubtext: 'Fire Safety Consulting & Compliance provides architects, structural engineers, property developers, and facility directors with end-to-end technical oversight. From initial architectural drawings to final municipal commissioning, our strategic consulting ensures life safety, fire protection code integration, and seamless regulatory approval across Nepal.',
+    h1: 'Fire Safety Consultant in Nepal | Design & Code Compliance',
+    heroSubtext: 'Fire safety consulting for architects, structural engineers, property developers, and facility managers. Support can include drawing reviews, code considerations, and preparation for review by the relevant local authority.',
     phase: 'Assess',
     whatWeDo: [
-      'Fire Safety Consulting & Compliance provides architects, structural engineers, property developers, and facility directors with end-to-end technical oversight. From initial architectural drawings to final municipal commissioning, our strategic consulting ensures life safety, fire protection code integration, and seamless regulatory approval across Nepal.',
-      'Ensure complete compliance before construction begins. Schedule a consulting session with our engineers.'
+      'We support project teams with fire protection planning, drawing reviews, and coordination of code requirements during design and construction.',
+      'Review fire safety plans early to identify relevant requirements before construction.'
     ],
     processSteps: [
       {
@@ -100,21 +112,21 @@ export const SERVICES_DATA: ServiceData[] = [
       },
       {
         title: 'NBC & NFPA Code Advisory',
-        description: 'Technical guidance ensuring adherence to Nepal National Building Code guidelines and international NFPA regulations.'
+        description: 'Technical guidance on Nepal National Building Code guidelines and applicable NFPA regulations.'
       },
       {
-        title: 'Third-Party Authority Liaison',
-        description: 'Technical support for securing statutory fire safety approvals and municipal compliance certificates.'
+        title: 'Authority Coordination',
+        description: 'Technical support with documentation and coordination for review by the relevant local authority.'
       },
       {
         title: 'Value Engineering & System Specs',
-        description: 'Developing optimized protection specifications to eliminate over-design while maintaining code compliance.'
+        description: 'Developing protection specifications to help avoid over-design while accounting for code requirements.'
       }
     ],
     whyBoltek: [
-      'Early-Stage Risk Reduction: Prevents costly retrofits by integrating life safety at the design phase.',
-      'Cross-Industry Expertise: Proven track record in high-rise residential buildings, industrial complexes, and commercial centers.',
-      'End-to-End Lifecycle Guidance: Seamless transition from code interpretation to procurement, installation oversight, and final sign-off.'
+      'Early Design Review: Identify fire safety considerations before construction, when design changes may be easier to make.',
+      'Building Types: Support for high-rise residential, industrial, and commercial projects.',
+      'Project Coordination: Guidance from code review through procurement, installation oversight, and handover.'
     ],
     faqs: [
       {
@@ -131,14 +143,20 @@ export const SERVICES_DATA: ServiceData[] = [
   },
   {
     slug: 'fire-fighting-systems',
-    metaTitle: 'Fire Fighting Systems Nepal | Hydrant & Automatic Sprinkler Solutions',
-    metaDescription: 'Engineered wet/dry fire hydrant lines, automatic sprinkler networks, and heavy-duty fire pump installations adhering to NFPA 13 & 14 standards.',
-    h1: 'Engineered Fire Hydrant & Automatic Sprinkler Systems',
+    metaTitle: 'Fire Hydrant System Installation in Nepal | BolteK',
+    metaDescription: 'Fire hydrant system installation in Nepal, including wet and dry risers, automatic fire sprinkler systems, fire pumps, and hose reel networks.',
+    h1: 'Fire Hydrant System Installation in Nepal',
     heroSubtext: 'A Fire Fighting System (Hydrant & Sprinkler) is a building’s primary active defense against structural fires. Integrating high-pressure water distribution pipe networks, automatic sprinklers, fire department connections, and diesel or electric fire pump sets, these systems deliver immediate water suppression to contain fires during early stages.',
     phase: 'Protect',
     whatWeDo: [
       'A Fire Fighting System (Hydrant & Sprinkler) is a building’s primary active defense against structural fires. Integrating high-pressure water distribution pipe networks, automatic sprinklers, fire department connections, and diesel or electric fire pump sets, these systems deliver immediate water suppression to contain fires during early stages.',
       'Protect your infrastructure with industrial-grade water suppression. Request a system design proposal today.'
+    ],
+    specialtySections: [
+      {
+        heading: 'Fire Sprinkler System Nepal',
+        body: 'A fire sprinkler system uses heat-activated heads to discharge water at the fire location. The system type, hydraulic design, water supply, and head selection depend on the building’s occupancy, hazards, and applicable design requirements.',
+      },
     ],
     processSteps: [
       {
@@ -178,14 +196,20 @@ export const SERVICES_DATA: ServiceData[] = [
   },
   {
     slug: 'fire-detection-alarm-systems',
-    metaTitle: 'Fire Detection & Alarm Systems | Intelligent Addressable Fire Alarms',
-    metaDescription: 'Advanced addressable fire alarm panels, optical smoke detectors, thermal sensors, and notification systems designed for rapid evacuation.',
-    h1: 'Intelligent Fire Detection & Alarm Systems',
+    metaTitle: 'Fire Alarm System Installation Nepal | BolteK Enterprise',
+    metaDescription: 'Fire alarm system installation in Nepal with addressable or conventional panels, smoke and heat detectors, manual call points, and notification devices.',
+    h1: 'Fire Alarm System Installation Nepal | Detection & Alarms',
     heroSubtext: 'Fire Detection & Alarm Systems serve as an early-warning network that senses combustion products, heat, or flames before fires spread out of control. Utilizing addressable technology, these systems pinpoint exact fire locations and trigger notification alerts to enable rapid site evacuation and immediate emergency response.',
     phase: 'Protect',
     whatWeDo: [
       'Fire Detection & Alarm Systems serve as an early-warning network that senses combustion products, heat, or flames before fires spread out of control. Utilizing addressable technology, these systems pinpoint exact fire locations and trigger notification alerts to enable rapid site evacuation and immediate emergency response.',
       'Early detection saves lives and property. Get a custom fire detection layout engineered for your site.'
+    ],
+    specialtySections: [
+      {
+        heading: 'Smoke Detector Price in Nepal: What Affects the Quote?',
+        body: 'Smoke detector pricing depends on detector type, conventional or addressable panel compatibility, certification, brand, quantity, and installation scope. Check current product listings for published prices; where a price is not listed, request a current quote for the specified model and project.',
+      },
     ],
     processSteps: [
       {
@@ -225,14 +249,28 @@ export const SERVICES_DATA: ServiceData[] = [
   },
   {
     slug: 'fire-suppression-systems',
-    metaTitle: 'Clean Agent Fire Suppression Systems | FM-200, Novec 1230 & CO2',
-    metaDescription: 'Waterless clean agent gas suppression (FM-200, Novec 1230, CO2) engineered to protect high-value electrical assets and server rooms in Nepal.',
-    h1: 'Clean Agent Gas & Total Flooding Fire Suppression Systems',
+    metaTitle: 'Fire Suppression System Nepal | Kitchen & Server Rooms | BolteK',
+    metaDescription: 'Fire suppression system design in Nepal for server rooms, electrical assets, and commercial kitchen hazards, selected for the protected space and fire risk.',
+    h1: 'Fire Suppression System Nepal | Clean Agent & Special Hazards',
     heroSubtext: 'Clean Agent Fire Suppression Systems deliver rapid, waterless fire extinction engineered specifically for high-value assets, server rooms, data centers, and sensitive electrical enclosures. Utilizing gaseous agents like FM-200, Novec 1230 (FK-5-1-12), or Carbon Dioxide (CO2), these systems extinguish fires in seconds without leaving residue or causing water damage to equipment.',
     phase: 'Protect',
     whatWeDo: [
       'Clean Agent Fire Suppression Systems deliver rapid, waterless fire extinction engineered specifically for high-value assets, server rooms, data centers, and sensitive electrical enclosures. Utilizing gaseous agents like FM-200, Novec 1230 (FK-5-1-12), or Carbon Dioxide (CO2), these systems extinguish fires in seconds without leaving residue or causing water damage to equipment.',
       'Protect high-value electronic assets against fire and water damage. Schedule a specialized clean agent consultation.'
+    ],
+    specialtySections: [
+      {
+        heading: 'Kitchen Hood Fire Suppression System Nepal',
+        body: 'Commercial cooking equipment needs protection designed for hot oils, grease, hoods, and connected ductwork. A kitchen hood system is selected for the appliance layout and fuel shutoff arrangement; BolteK can assess the kitchen and prepare a system scope suited to its equipment.',
+      },
+      {
+        heading: 'Server Room Fire Suppression Nepal',
+        body: 'Server rooms and data spaces often need a residue-free agent to limit damage to sensitive electronics. System selection considers room volume, enclosure integrity, detection, occupant safety, and the manufacturer’s design concentration and discharge requirements.',
+      },
+      {
+        heading: 'EV Charging Station Fire Safety Nepal',
+        body: 'EV charging areas need a site-specific review of charger placement, electrical isolation, fire detection, access, and emergency procedures. Lithium-ion battery thermal runaway can continue inside cells after visible flames are suppressed, so no standard extinguisher or room-flooding system should be described as a universal solution. Design and response planning must be based on the vehicle, battery, site, and applicable manufacturer guidance.',
+      },
     ],
     processSteps: [
       {
@@ -272,9 +310,9 @@ export const SERVICES_DATA: ServiceData[] = [
   },
   {
     slug: 'fire-doors-passive-protection',
-    metaTitle: 'Certified Fire Rated Doors & Passive Fireproofing Nepal',
+    metaTitle: 'Fire Rated Door Nepal | Certified Fire Doors | BolteK',
     metaDescription: 'Steel fire doors (60/120 min), intumescent fire stopping, and structural fireproofing designed to contain smoke and flame expansion.',
-    h1: 'Certified Steel Fire Doors & Passive Fire Protection Systems',
+    h1: 'Fire Rated Door Nepal | Fire Doors & Passive Protection',
     heroSubtext: 'Passive Fire Protection (PFP) consists of structural safeguards designed to contain fire and smoke within dedicated compartments. Incorporating certified fire-rated doors, intumescent seals, and firestop barriers, these systems maintain building structural integrity and provide safe egress paths during high-temperature events.',
     phase: 'Protect',
     whatWeDo: [
@@ -300,9 +338,9 @@ export const SERVICES_DATA: ServiceData[] = [
       }
     ],
     whyBoltek: [
-      'Fully Tested & Certified: Doors and penetrations built and tested to BS 476, EN 1634, or UL standards.',
+      'Applicable Standards: Fire doors and penetrations should be tested to relevant standards such as BS 476, EN 1634, or UL standards.',
       'Effective Smoke Compartmentation: Blocks toxic gases—the primary cause of fire casualties—from reaching exit corridors.',
-      'Seamless Architectural Integration: Functional containment products engineered to blend into commercial and residential interiors.'
+      'Interior Coordination: Fire containment products can be specified to suit commercial and residential interiors.'
     ],
     faqs: [
       {
@@ -413,14 +451,20 @@ export const SERVICES_DATA: ServiceData[] = [
   },
   {
     slug: 'fire-extinguisher-refilling',
-    metaTitle: 'Fire Extinguisher Refilling & Sales Nepal | ABC, CO2, Foam',
-    metaDescription: 'Certified fire extinguisher supply, refilling, pressure testing, and chemical replacement for ABC powder, CO2, Foam, and Wet Chemical cylinders.',
-    h1: 'ISO-Certified Fire Extinguisher Sales, Refilling & Hydro-Testing',
+    metaTitle: 'Fire Extinguisher Refilling in Kathmandu & Nepal | BolteK',
+    metaDescription: 'Fire extinguisher refilling in Kathmandu and across Nepal for ABC dry powder, CO2, foam, and wet chemical units, with cylinder inspection and service tagging.',
+    h1: 'Fire Extinguisher Refilling in Kathmandu & Across Nepal',
     heroSubtext: 'Fire Extinguisher Sales & Refilling ensures that portable first-line suppression units are charged, pressurized, and fully operational when fires break out. We provide comprehensive supply, chemical media recharging, valve servicing, and hydrostatic pressure testing in accordance with IS 2190 and NFPA 10 standards.',
     phase: 'Maintain',
     whatWeDo: [
       'Fire Extinguisher Sales & Refilling ensures that portable first-line suppression units are charged, pressurized, and fully operational when fires break out. We provide comprehensive supply, chemical media recharging, valve servicing, and hydrostatic pressure testing in accordance with IS 2190 and NFPA 10 standards.',
       'Don\'t let empty or depressurized fire extinguishers compromise safety. Schedule pick-up and refilling today.'
+    ],
+    specialtySections: [
+      {
+        heading: 'Fire Extinguisher Refilling in Kathmandu',
+        body: 'Refilling service starts with cylinder identification and condition checks, followed by the appropriate recharge, leak or pressure checks, and a service tag. Collection arrangements depend on the site and quantity, so confirm pickup availability when requesting service.',
+      },
     ],
     processSteps: [
       {
@@ -441,9 +485,9 @@ export const SERVICES_DATA: ServiceData[] = [
       }
     ],
     whyBoltek: [
-      'Guaranteed Chemical Purity: Uses certified non-adulterated extinguishing agents for reliable performance.',
-      'Strict Factory Standards: Refill operations feature nitrogen pressure charging, digital weighing, and leak detection testing.',
-      'Compliant Service Tagging: Every cylinder receives official service inspection tags detailing recharge dates and next service due.'
+      'Refilling Agents: Use certified agents appropriate to the extinguisher type.',
+      'Refill Process: Includes nitrogen pressure charging, digital weighing, and leak detection testing.',
+      'Service Tagging: Each cylinder receives a tag showing its recharge date and next service due.'
     ],
     faqs: [
       {
@@ -460,14 +504,20 @@ export const SERVICES_DATA: ServiceData[] = [
   },
   {
     slug: 'amc-fire-safety-equipment',
-    metaTitle: 'Fire Safety System AMC Services Nepal | Quarterly Inspections',
-    metaDescription: 'Proactive quarterly inspection, line pressure monitoring, system testing, and 24/7 emergency response for building fire safety systems.',
-    h1: 'Annual Maintenance Contracts (AMC) for Fire Safety Systems',
-    heroSubtext: 'An Annual Maintenance Contract (AMC) for fire safety systems provides continuous maintenance, regular testing, and emergency repair coverage for all active and passive protection assets. Periodic servicing prevents system failures, protects equipment warranties, and ensures your building remains compliant year-round.',
+    metaTitle: 'Fire Safety AMC Service Nepal | Inspection & Refilling | BolteK',
+    metaDescription: 'Annual fire safety AMC, scheduled inspections, and ABC dry powder or CO2 extinguisher refilling in Nepal at NPR 500 per kg.',
+    h1: 'Fire Safety AMC Service Nepal & Extinguisher Refilling',
+    heroSubtext: 'Keep your fire protection equipment ready with scheduled inspections, system testing, maintenance records, and extinguisher refilling. BolteK provides recurring AMC services across Nepal, with ABC dry powder and CO2 extinguisher refilling at NPR 500 per kg.',
     phase: 'Maintain',
     whatWeDo: [
-      'An Annual Maintenance Contract (AMC) for fire safety systems provides continuous maintenance, regular testing, and emergency repair coverage for all active and passive protection assets. Periodic servicing prevents system failures, protects equipment warranties, and ensures your building remains compliant year-round.',
-      'Keep your fire protection equipment in peak operational condition. Inquire about customized AMC packages.'
+      'Our Annual Maintenance Contracts provide scheduled inspection and preventive maintenance for fire safety systems, helping facility teams track issues, maintain service records, and keep equipment operational.',
+      'We also inspect and refill ABC dry powder and CO2 fire extinguishers at NPR 500 per kg. Each extinguisher is checked before servicing.'
+    ],
+    specialtySections: [
+      {
+        heading: 'Fire Safety AMC Service Nepal',
+        body: 'A fire safety AMC sets out scheduled checks for the equipment included in the agreement, such as alarms, pumps, hydrants, sprinklers, and extinguishers. Inspection frequency and scope are agreed for the site, with findings and service actions recorded for the facility team.',
+      },
     ],
     processSteps: [
       {
@@ -500,6 +550,10 @@ export const SERVICES_DATA: ServiceData[] = [
       {
         question: 'Can you take over AMC for a system installed by another contractor?',
         answer: 'Yes, we perform an initial health audit and system takeover inspection before enrolling third-party systems into our AMC program.'
+      },
+      {
+        question: 'How much does ABC or CO2 extinguisher refilling cost?',
+        answer: 'Refilling costs NPR 500 per kg for both ABC dry powder and CO2 extinguishers.'
       }
     ],
     relatedServiceSlugs: ['fire-extinguisher-refilling', 'testing-commissioning', 'fire-fighting-systems'],
@@ -530,12 +584,12 @@ export const SERVICES_DATA: ServiceData[] = [
         description: 'Utilizing artificial smoke to test alarm activation, damper shutoff, and stairwell fan pressurization.'
       },
       {
-        title: 'Pre-Handover Verification Reports',
-        description: 'Detailed documentation verifying full functional compliance for building handovers.'
+        title: 'Pre-Handover Test Reports',
+        description: 'Documents test results and open defects before building handover.'
       }
     ],
     whyBoltek: [
-      'Unbiased Third-Party Verification: Independent, objective evaluation of third-party contractor installations.',
+      'Third-Party Verification: Independent evaluation of installations completed by other contractors.',
       'Calibrated Test Equipment: Utilizes precision flow meters, digital pressure transducers, and sound level gauges.',
       'Defect Rectification Planning: Immediate reporting on system deficiencies along with corrective engineering solutions.'
     ],
@@ -554,14 +608,20 @@ export const SERVICES_DATA: ServiceData[] = [
   },
   {
     slug: 'fire-safety-training',
-    metaTitle: 'Fire Safety Training & Evacuation Drills Nepal | Warden Courses',
+    metaTitle: 'Fire Safety Training in Kathmandu & Nepal | BolteK',
     metaDescription: 'Practical extinguisher training, floor warden courses, and structured evacuation drill simulations for business personnel in Nepal.',
-    h1: 'Professional Fire Safety Training & Evacuation Drills',
+    h1: 'Fire Safety Training in Kathmandu & Across Nepal',
     heroSubtext: 'Fire Safety Training & Emergency Drills equip employees, facility management, and residents with the knowledge and hands-on skills required to respond effectively during a fire. By teaching emergency procedures, proper extinguisher use, and organized evacuation routines, organizations minimize panic and protect human life.',
     phase: 'Prepare People',
     whatWeDo: [
       'Fire Safety Training & Emergency Drills equip employees, facility management, and residents with the knowledge and hands-on skills required to respond effectively during a fire. By teaching emergency procedures, proper extinguisher use, and organized evacuation routines, organizations minimize panic and protect human life.',
       'Turn your employees into confident first responders. Schedule a custom fire safety training workshop.'
+    ],
+    specialtySections: [
+      {
+        heading: 'Fire Safety Training in Kathmandu',
+        body: 'On-site training can cover alarm response, extinguisher selection and operation, evacuation routes, warden roles, and a supervised drill. Exercises are planned with the facility team so the scenario, occupants, and operational needs are appropriate for the site.',
+      },
     ],
     processSteps: [
       {
@@ -629,14 +689,14 @@ export const SERVICES_DATA: ServiceData[] = [
       }
     ],
     whyBoltek: [
-      'NFPA 921 Scientific Methodology: Investigations follow standardized forensic procedures to ensure legally sound findings.',
-      'Unbiased Analytical Findings: Objective evaluations based solely on empirical evidence and physical thermodynamics.',
-      'Cross-Disciplinary Experts: Investigations conducted by arson investigators, electrical engineers, and chemical analysis specialists.'
+      'NFPA 921 Reference: Investigations use procedures described in NFPA 921 where applicable.',
+      'Evidence-Based Findings: Reports document observed physical evidence and test results.',
+      'Multidisciplinary Input: Investigations may involve fire investigators, electrical engineers, and chemical analysts where appropriate.'
     ],
     faqs: [
       {
         question: 'What is NFPA 921 and why is it used in fire investigation?',
-        answer: 'NFPA 921 is the premier scientific guide for fire and explosion investigations, establishing rigorous methodology for origin and cause determination.'
+        answer: 'NFPA 921 is a scientific reference that describes methods for investigating the origin and cause of fires and explosions.'
       },
       {
         question: 'How quickly should a fire scene be investigated post-incident?',

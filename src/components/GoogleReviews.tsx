@@ -158,11 +158,10 @@ export default function GoogleReviews() {
               </span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-bold text-burgundy-900 tracking-tight">
-              Trusted Across Nepal
+              Customer Feedback
             </h2>
             <p className="mt-2 text-base text-gray-600 max-w-2xl">
-              Verified feedback from factories, offices, and homeowners we&apos;ve protected with
-              fire safety systems and training.
+              Customer feedback shared through our Google Business Profile.
             </p>
           </div>
 

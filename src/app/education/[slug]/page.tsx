@@ -4,6 +4,7 @@ import { hardcodedBlogs } from "@/lib/hardcodedBlogs";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ShareButton from "@/components/ShareButton";
+import RelatedResources from "@/components/RelatedResources";
 import Link from 'next/link';
 import { ArrowLeft, Calendar, Clock, BookOpen, Flame, Share2 } from 'lucide-react';
 import { Metadata } from "next";
@@ -17,6 +18,7 @@ interface Blog {
   category?: string;
   excerpt?: string;
   content?: string;
+  tags?: string[];
   image?: string;
   createdAt?: { seconds: number } | unknown;
 }
@@ -38,6 +40,11 @@ async function getBlogData(slug: string): Promise<Blog | null> {
         category: data.category || '',
         excerpt: data.excerpt || '',
         content: data.content || '',
+        tags: Array.isArray(data.tags)
+          ? data.tags.filter((tag): tag is string => typeof tag === 'string' && tag.trim().length > 0)
+          : typeof data.tags === 'string'
+            ? data.tags.split(',').map((tag: string) => tag.trim()).filter(Boolean)
+            : [],
         image: data.image || '',
         createdAt: data.createdAt ? { seconds: data.createdAt.seconds } : undefined,
       } as Blog;
@@ -74,9 +81,12 @@ export async function generateMetadata(
       title: "Article Not Found | BolteK Enterprise",
     };
   }
+  const keywords = [blog.category, ...(blog.tags || [])]
+    .filter((keyword): keyword is string => typeof keyword === "string" && keyword.trim().length > 0);
   return {
     title: `${blog.title} | BolteK Enterprise`,
     description: blog.excerpt || blog.title,
+    keywords,
     alternates: {
       canonical: `https://boltekenterprise.com.np/education/${params.slug}`,
     },
@@ -101,6 +111,15 @@ function formatDate(value: unknown): string {
 function readTime(content?: string, excerpt?: string): string {
   const words = ((content || '') + ' ' + (excerpt || '')).split(/\s+/).filter(Boolean).length;
   return `${Math.max(1, Math.round(words / 200))} min read`;
+}
+
+function dateToIso(value: unknown): string | undefined {
+  if (!value) return undefined;
+  const timestamp = value as { seconds?: number };
+  const date = typeof timestamp.seconds === 'number'
+    ? new Date(timestamp.seconds * 1000)
+    : new Date(value as string | number | Date);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 }
 
 function renderMarkdownToHtml(md: string): string {
@@ -210,9 +229,52 @@ export default async function BlogDetailPage(
 ) {
   const params = await props.params;
   const blog = await getBlogData(params.slug);
+  const canonicalUrl = `https://boltekenterprise.com.np/education/${params.slug}`;
+  const wordCount = ((blog?.content || '') + ' ' + (blog?.excerpt || ''))
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .length;
+  const keywords = [blog?.category, ...(blog?.tags || [])]
+    .filter((keyword): keyword is string => typeof keyword === "string" && keyword.trim().length > 0);
+  const blogPostingSchema = blog
+    ? {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: blog.title,
+        description: blog.excerpt || blog.title,
+        datePublished: dateToIso(blog.createdAt),
+        articleSection: blog.category,
+        keywords,
+        wordCount,
+        timeRequired: `PT${Math.max(1, Math.ceil(wordCount / 200))}M`,
+        image: blog.image ? [blog.image] : undefined,
+        author: {
+          "@type": "Organization",
+          name: "BolteK Enterprise",
+        },
+        publisher: {
+          "@type": "Organization",
+          name: "BolteK Enterprise Pvt. Ltd.",
+          url: "https://boltekenterprise.com.np",
+        },
+        mainEntityOfPage: {
+          "@type": "WebPage",
+          "@id": canonicalUrl,
+        },
+      }
+    : null;
 
   return (
     <div className="min-h-screen bg-[#faf9f6] flex flex-col">
+      {blogPostingSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(blogPostingSchema).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
       <Navbar />
 
       <main className="flex-grow">
@@ -301,6 +363,11 @@ export default async function BlogDetailPage(
                   prose-img:rounded-xl prose-img:shadow-md
                   prose-hr:border-stone-200"
                 dangerouslySetInnerHTML={{ __html: renderMarkdownToHtml(blog.content || blog.excerpt || '') }}
+              />
+
+              <RelatedResources
+                context={`${blog.slug} ${blog.title} ${blog.category || ''} ${blog.excerpt || ''}`}
+                currentKind="blog"
               />
 
               <div className="mt-12 pt-8 border-t border-stone-200 flex items-center justify-between">

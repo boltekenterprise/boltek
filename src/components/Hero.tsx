@@ -1,27 +1,20 @@
 "use client";
-import { useEffect, useState } from 'react';
-import { db } from '../lib/firebase';
-import { collection, getDocs, query, where, limit } from 'firebase/firestore';
 import Link from 'next/link';
 import Image from 'next/image';
+import type { PortfolioProject } from '@/types/portfolio';
 
-interface FeaturedProject {
-  id: string;
-  title?: string;
-  type?: string;
-  date?: string;
-  client?: string;
-  image?: string;
-  images?: string[];
+interface HeroProps {
+  featuredProjects: PortfolioProject[] | null;
+  projectLoadError: boolean;
 }
 
-function getFirstImage(project: FeaturedProject): string {
+function getFirstImage(project: PortfolioProject): string {
   if (project.images && project.images.length > 0) return project.images[0];
   if (project.image) return project.image;
   return '';
 }
 
-const ProjectCard = ({ project, index }: { project: FeaturedProject; index: number }) => {
+const ProjectCard = ({ project, index }: { project: PortfolioProject; index: number }) => {
   const src = getFirstImage(project);
 
   return (
@@ -74,44 +67,30 @@ const ProjectCard = ({ project, index }: { project: FeaturedProject; index: numb
   );
 };
 
-export default function Hero() {
-  const [projects, setProjects] = useState<FeaturedProject[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchFeaturedProjects = async () => {
-      try {
-        const q = query(
-          collection(db, 'portfolio_projects'),
-          where('featured', '==', true),
-          limit(5)
-        );
-        const snapshot = await getDocs(q);
-        setProjects(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as FeaturedProject)));
-      } catch (err) {
-        console.error('Error fetching featured projects:', err);
-        setProjects([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchFeaturedProjects();
-  }, []);
+export default function Hero({ featuredProjects, projectLoadError }: HeroProps) {
+  const projects = featuredProjects || [];
 
   return (
     <section
       id="home"
-      className="relative min-h-[100dvh] lg:h-screen overflow-hidden bg-ivory text-stone-900 border-b border-burgundy/10 pt-20 lg:pt-24 flex items-center"
+      className="relative min-h-[100dvh] lg:min-h-screen overflow-hidden bg-ivory text-stone-900 border-b border-burgundy/10 pt-20 lg:pt-28 flex items-center"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 w-full h-full flex flex-col lg:flex-row items-stretch gap-6 lg:gap-8 pb-6 lg:pb-10 pt-4 lg:pt-0">
         
         {/* ── Left: headline & CTAs ── */}
         <div className="w-full lg:w-[45%] flex flex-col justify-center text-left z-10 shrink-0 py-6 lg:py-0">
-          <h1 className="font-display font-black text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.05] text-[#111111] mb-4 lg:mb-6">
-            Engineering <span style={{ color: '#6B1724' }}>Fire Safe Nepal</span>
+          <h1 className="font-display font-black text-3xl sm:text-4xl lg:text-4xl xl:text-5xl tracking-tight leading-[1.05] text-[#111111] mb-4 lg:mb-6">
+            Fire Safety Engineering &amp; Protection Systems in Nepal
           </h1>
-          <p className="text-stone-600 text-base lg:text-lg max-w-lg mb-6 lg:mb-8 leading-relaxed font-light">
-            Engineering world-class fire protection systems, safety trainings, and equipment supply across Nepal for 20+ years.
+          <p className="text-stone-600 text-sm lg:text-base max-w-lg mb-6 lg:mb-8 leading-relaxed">
+            As a fire fighting company in Kathmandu, we support project teams across Nepal with design, installation, audit, and maintenance. Talk with a{' '}
+            <Link href="/services/fire-safety-consulting" className="font-semibold text-burgundy underline underline-offset-2">
+              fire safety consultant in Nepal
+            </Link>{' '}
+            or explore our{' '}
+            <Link href="/services" className="font-semibold text-burgundy underline underline-offset-2">
+              fire safety contractor services
+            </Link>.
           </p>
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <button
@@ -145,16 +124,18 @@ export default function Hero() {
             Featured Projects
           </p>
 
-          {loading ? (
-            <div className="flex-1 flex items-center justify-center bg-white/20 rounded-3xl animate-pulse">
-              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-burgundy" />
+          {projectLoadError ? (
+            <div className="flex-1 flex flex-col items-center justify-center text-center rounded-3xl border border-burgundy/20 bg-white/50 p-8">
+              <p className="text-gray-700 text-sm font-medium">Featured projects are temporarily unavailable.</p>
+              <Link href="/portfolio" className="mt-4 text-xs font-bold text-burgundy border-2 border-burgundy px-5 py-2.5 hover:bg-burgundy hover:text-white transition-colors rounded-full">
+                View portfolio
+              </Link>
             </div>
           ) : projects.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center rounded-3xl border-2 border-dashed border-burgundy/20 bg-white/50 p-8">
-              <div className="text-4xl mb-3">⭐</div>
-              <p className="text-gray-500 text-sm font-medium">No featured projects yet.</p>
-              <Link href="/job" className="mt-4 text-xs font-bold text-burgundy border-2 border-burgundy px-5 py-2.5 hover:bg-burgundy hover:text-white transition-colors rounded-full">
-                Go to Admin Portal
+              <p className="text-gray-700 text-sm font-medium">No featured projects are published yet.</p>
+              <Link href="/portfolio" className="mt-4 text-xs font-bold text-burgundy border-2 border-burgundy px-5 py-2.5 hover:bg-burgundy hover:text-white transition-colors rounded-full">
+                View portfolio
               </Link>
             </div>
           ) : (

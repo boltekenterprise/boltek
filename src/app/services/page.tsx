@@ -17,6 +17,7 @@ import {
   FileCheck2,
 } from "lucide-react";
 import { SERVICES_DATA, ServicePhase, INDUSTRIES_SERVED } from "@/data/services.data";
+import RelatedResources from "@/components/RelatedResources";
 
 export const metadata: Metadata = {
   title: "Fire Protection Engineering Services Nepal | BolteK Enterprise",
@@ -291,6 +292,7 @@ export default function ServicesPage() {
               </Link>
             </div>
           </div>
+          <RelatedResources context="fire safety services in Nepal" currentKind="service" />
         </div>
       </main>
       <Footer />

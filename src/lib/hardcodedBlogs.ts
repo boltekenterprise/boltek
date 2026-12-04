@@ -424,7 +424,7 @@ Document the findings in a **Fire Drill Log** and implement corrective actions f
 
 Under international safety standards and NBC guidelines, commercial buildings should conduct evacuation drills at least twice a year. Regular drills build muscle memory, reduce panic, and highlight flaws in your safety infrastructure.
 
-**BolteK Enterprise offers professional fire drill orchestration and Fire Warden certification in Nepal. Let our experts train your team to handle emergencies with confidence.**
+**BolteK Enterprise provides workplace fire drill coordination and fire warden training in Nepal. Contact the team to discuss a program for your site.**
 `
   },
   {
@@ -1925,7 +1925,7 @@ An Annual Maintenance Contract (AMC) is the structured, ongoing inspection and s
 
 ## 1. Why Fire Systems Fail Without Maintenance — Even Without Being Used
 
-Fire safety systems are unusual among building infrastructure in one critical respect: they are designed to sit idle for the building's entire operational life, only to perform flawlessly in the rare event of an actual fire. This creates a maintenance blind spot that doesn't exist for systems in constant active use (like an elevator or air conditioning system, where a fault is immediately noticed).
+Fire safety systems are designed to remain idle for much of a building's operational life and operate during an emergency. This can create a maintenance blind spot compared with systems in constant active use, such as elevators or air conditioning, where faults may be noticed sooner.
 
 **Common silent failure modes:**
 

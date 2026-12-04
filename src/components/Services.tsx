@@ -45,7 +45,7 @@ export default function Services() {
               <span>Fire Protection Engineering</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-bold text-burgundy-900 tracking-tight">
-              Engineered Fire Safety Services
+              Fire Safety Engineering &amp; Protection Services in Nepal
             </h2>
             <p className="mt-3 text-base text-gray-600 leading-relaxed">
               From risk audits and hydraulic system design to certified installation, AMC, and
@@ -98,6 +98,18 @@ export default function Services() {
             );
           })}
         </div>
+
+        <p className="mt-8 text-sm leading-relaxed text-gray-600">
+          Need a{' '}
+          <Link href="/services/fire-safety-consulting" className="font-semibold text-burgundy-700 underline underline-offset-2">
+            fire safety consultant in Nepal
+          </Link>{' '}
+          for design and NBC/NFPA guidance, or a{' '}
+          <Link href="/services" className="font-semibold text-burgundy-700 underline underline-offset-2">
+            fire safety contractor in Nepal
+          </Link>{' '}
+          for installation and maintenance? Explore the relevant service details.
+        </p>
 
         {/* Standards & Quick Action Strip */}
         <div className="mt-10 rounded-2xl bg-white border border-ivory-300 px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">

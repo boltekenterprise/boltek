@@ -19,6 +19,8 @@ interface Project {
   date: string;
   category: string;
   type: string;
+  location?: string;
+  status?: string;
   image: string;       // legacy single-image field (kept for backward compat)
   images: string[];    // new multi-image field
   featured?: boolean;
@@ -32,6 +34,8 @@ const EMPTY_FORM = {
   date: '',
   category: 'installation',
   type: 'Commercial',
+  location: '',
+  status: 'unspecified',
   featured: false,
   imageFiles: [] as File[],
   imageUrl: '',
@@ -128,6 +132,8 @@ export default function PortfolioManager() {
       date:           project.date || '',
       category:       project.category,
       type:           project.type,
+      location:       project.location || '',
+      status:         project.status || 'unspecified',
       featured:       project.featured || false,
       existingImages: getProjectImages(project),
     });
@@ -194,6 +200,8 @@ export default function PortfolioManager() {
         date:       form.date.trim() || new Date().toLocaleString('en-US', { month: 'short', year: 'numeric' }),
         category:   form.category.toLowerCase().trim(),
         type:       form.type.trim(),
+        location:   form.location,
+        status:     form.status,
         images:     allImages,
         image:      allImages[0],   // keep legacy field in sync
         featured:   form.featured,
@@ -280,6 +288,9 @@ export default function PortfolioManager() {
           <td className="px-6 py-4 text-gray-600">
             <div>{project.client}</div>
             <div className="text-xs text-gray-400">{project.contractor} · {project.date}</div>
+            <div className="text-xs text-gray-400">
+              {project.location || 'Region not tagged'} · {project.status && project.status !== 'unspecified' ? project.status : 'Status not set'}
+            </div>
           </td>
 
           <td className="px-6 py-4">
@@ -434,6 +445,33 @@ export default function PortfolioManager() {
                   <option value="Office">Office</option>
                   <option value="Residential">Residential</option>
                   <option value="Institutional">Institutional</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Service location</label>
+                <select
+                  value={form.location}
+                  onChange={e => setForm({ ...form, location: e.target.value })}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-flame-500 focus:ring-1 focus:ring-flame-500 bg-white"
+                >
+                  <option value="">Not specified</option>
+                  <option value="kathmandu-valley">Kathmandu Valley</option>
+                  <option value="birgunj">Birgunj</option>
+                  <option value="biratnagar">Biratnagar</option>
+                  <option value="pokhara">Pokhara</option>
+                  <option value="butwal-bhairahawa">Butwal–Bhairahawa</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Project status</label>
+                <select
+                  value={form.status}
+                  onChange={e => setForm({ ...form, status: e.target.value })}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-flame-500 focus:ring-1 focus:ring-flame-500 bg-white"
+                >
+                  <option value="unspecified">Not specified</option>
+                  <option value="ongoing">In progress</option>
+                  <option value="completed">Completed</option>
                 </select>
               </div>
             </div>

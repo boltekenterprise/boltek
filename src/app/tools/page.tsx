@@ -9,6 +9,7 @@ import {
   ArrowRight,
   ShieldCheck,
 } from "lucide-react";
+import RelatedResources from "@/components/RelatedResources";
 
 const TOOLS = [
   {
@@ -73,6 +74,7 @@ export default function ToolsHubPage() {
               );
             })}
           </div>
+          <RelatedResources context="fire safety tools and calculators in Nepal" currentKind="tool" />
         </div>
       </main>
       <Footer />

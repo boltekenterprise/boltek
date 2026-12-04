@@ -45,6 +45,18 @@ const navLinks: NavLink[] = [
     ],
   },
   {
+    label: 'Locations',
+    href: '/locations',
+    items: [
+      { label: 'All Service Locations', href: '/locations' },
+      { label: 'Kathmandu Valley', href: '/locations/kathmandu-valley' },
+      { label: 'Birgunj', href: '/locations/birgunj' },
+      { label: 'Biratnagar', href: '/locations/biratnagar' },
+      { label: 'Pokhara', href: '/locations/pokhara' },
+      { label: 'Butwal–Bhairahawa', href: '/locations/butwal-bhairahawa' },
+    ],
+  },
+  {
     label: 'Education',
     href: '/education',
     items: [

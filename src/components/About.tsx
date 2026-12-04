@@ -1,73 +1,40 @@
 "use client";
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Target, Eye, CheckCircle, Award, MapPin, Globe, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { db } from '../lib/firebase';
-import { collection, getDocs } from 'firebase/firestore';
+import type { PortfolioStats } from '@/types/portfolio';
 
+interface AboutProps {
+  stats: PortfolioStats | null;
+}
 const values = [
-  { icon: CheckCircle, title: 'Reliability',      description: 'We install systems that work when it matters most — every single time.' },
-  { icon: Award,       title: 'Compliance',        description: 'All our designs meet Nepal Building Code, NFPA, and IS standards.' },
-  { icon: Globe,       title: 'Innovation',        description: 'We stay current with global fire safety technology and best practices.' },
-  { icon: MapPin,      title: 'Local Expertise',   description: 'Deep understanding of Nepal\'s building landscape and regulatory environment.' },
+  { icon: CheckCircle, title: 'Reliability',      description: 'We inspect, test, and maintain fire protection systems in line with applicable requirements.' },
+  { icon: Award,       title: 'Compliance',        description: 'Designs are developed with reference to applicable Nepal Building Code, NFPA, and IS requirements.' },
+  { icon: Globe,       title: 'Innovation',        description: 'We use current fire safety technology and practices.' },
+  { icon: MapPin,      title: 'Local Experience',  description: 'Experience with Nepal\'s building practices and regulatory environment.' },
 ];
 
 const certifications = [
-  'Nepal Building Code Compliant',
-  'NFPA Standards Adherent',
+  'Nepal Building Code',
+  'NFPA Standards',
   'Govt. of Nepal Registered',
   'Pan-Nepal Service Coverage',
 ];
 
-export default function About() {
+export default function About({ stats }: AboutProps) {
   const sectionRef = useRef<HTMLDivElement>(null);
-  
-  // Start at 0 so it doesn't flash incorrect hardcoded stats
-  const [stats, setStats] = useState({
-    projects: 0,
-    buildings: 0,
-    trainings: 0,
-  });
-
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const snap = await getDocs(collection(db, 'portfolio_projects'));
-        if (snap.empty) return;
-        
-        let totalProjects = 0;
-        let trainingCount = 0;
-        const uniqueClients = new Set<string>();
-
-        snap.docs.forEach(doc => {
-          const data = doc.data();
-          totalProjects++; // All entries in the portfolio count as projects
-          if ((data.category || '').trim().toLowerCase() === 'training') {
-            trainingCount++;
-          }
-          if (data.client) {
-            uniqueClients.add(data.client.trim().toLowerCase());
-          }
-        });
-
-        // Use the actual DB counts
-        setStats({
-          projects: totalProjects,
-          buildings: uniqueClients.size,
-          trainings: trainingCount,
-        });
-      } catch (err) {
-        console.error('Error fetching stats:', err);
-      }
-    };
-    fetchStats();
-  }, []);
 
   // Stat cards: gradient Burgundy
   const statCards = [
-    { stat: `${stats.projects}+`, label: 'Fire Safety Projects',   desc: 'Across Nepal',                         bg: '#7C1929' },
-    { stat: `${stats.buildings}+`, label: 'Buildings Protected',     desc: 'Hotels, Hospitals, Industries & More', bg: '#6B1724' },
-    { stat: `${stats.trainings}+`,  label: 'Training Programs',       desc: 'Evacuation Drills & Workshops',         bg: '#5A121E' },
+    ...(stats && stats.projects > 0
+      ? [{ stat: stats.projects.toLocaleString(), label: 'Portfolio Projects', desc: 'Across Nepal', bg: '#7C1929' }]
+      : []),
+    ...(stats && stats.clients > 0
+      ? [{ stat: stats.clients.toLocaleString(), label: 'Unique Clients', desc: 'Listed in our portfolio', bg: '#6B1724' }]
+      : []),
+    ...(stats && stats.trainings > 0
+      ? [{ stat: stats.trainings.toLocaleString(), label: 'Training Programs', desc: 'Evacuation Drills & Workshops', bg: '#5A121E' }]
+      : []),
     { stat: '20+', label: 'Years of Expertise',      desc: 'In Fire Protection',                    bg: '#4B0F19' },
   ];
 
@@ -128,12 +95,11 @@ export default function About() {
               <div>
                 {/* Burgundy eyebrow */}
                 <span className="text-xs font-semibold tracking-[0.2em] uppercase font-heading" style={{ color: '#6B1724' }}>
-                  The Vanguard of Fire Safety
+                  Fire Safety Engineering
                 </span>
                 <h2 className="font-heading font-black text-3xl sm:text-4xl lg:text-5xl text-stone-900 mt-2 mb-3 leading-[1.15]">
-                  Nepal's Premier Fire{' '}
-                  {/* Burgundy highlight */}
-                  <span style={{ color: '#6B1724' }}>Engineering</span> Authority
+                  Fire Protection Engineering in{' '}
+                  <span style={{ color: '#6B1724' }}>Nepal</span>
                 </h2>
                 <div className="section-divider" />
               </div>
@@ -148,20 +114,20 @@ export default function About() {
 
             <div className="animate-on-scroll space-y-4 text-stone-600 leading-relaxed font-light mb-8">
               <p>
-                <strong className="text-stone-900 font-semibold">BolteK Enterprise Pvt. Ltd.</strong> stands at the pinnacle of fire protection engineering in Nepal. Driven by an uncompromising commitment to life safety, we have spent over two decades engineering bespoke, code-compliant protection architectures for elite hotels, hospitals, corporate headquarters, and high-risk industrial facilities.
+                <strong className="text-stone-900 font-semibold">BolteK Enterprise Pvt. Ltd.</strong> provides fire protection engineering in Nepal. For more than two decades, the company has designed and installed code-compliant systems for hotels, hospitals, offices, and industrial facilities.
               </p>
               <p>
-                Our distinguished roster of engineers and safety strategists collaborate exclusively with top-tier developers and institutions, ensuring our systems transcend standard regulatory baselines to combat the unique risks presented by Nepal's expanding skyline.
+                Our team works with project stakeholders to assess building use, identify fire risks, and plan systems with applicable codes and site requirements in mind.
               </p>
               <p>
-                From the historic heart of Kathmandu to the nation's most demanding industrial zones, our legacy of flawless execution makes us the definitive choice for those who refuse to compromise on safety.
+                We support projects in Kathmandu Valley and other areas of Nepal with design, installation, testing, maintenance, and training.
               </p>
             </div>
 
             {/* Mission & Vision — White card with Burgundy icons */}
             <div className="animate-on-scroll grid sm:grid-cols-2 gap-4 mb-8">
               {[
-                { icon: Target, label: 'Our Mission', text: 'Deliver world-class fire protection systems and training that save lives and protect property across Nepal.' },
+                { icon: Target, label: 'Our Mission', text: 'Provide fire protection systems and training to help protect people and property across Nepal.' },
                 { icon: Eye,    label: 'Our Vision',  text: 'A Nepal where every building, community, and institution is equipped and prepared against fire emergencies.' },
               ].map(({ icon: Icon, label, text }, i) => (
                 <div key={i} className="bg-white border border-burgundy/10 p-5 shadow-[0_4px_20px_rgba(107,23,36,0.04)]" style={{ borderLeftColor: '#6B1724', borderLeftWidth: '3px' }}>
@@ -191,11 +157,11 @@ export default function About() {
           </div>
         </div>
 
-        {/* ── Why Choose Us — stat cards ── */}
+        {/* ── Experience and service stats ── */}
         <div className="mt-20">
           <div className="text-center mb-10 animate-on-scroll">
             <h3 className="font-heading font-black text-3xl text-stone-900">
-              Why Choose <span style={{ color: '#6B1724' }}>BolteK Enterprise?</span>
+              <span style={{ color: '#6B1724' }}>BolteK Enterprise</span> at a glance
             </h3>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">

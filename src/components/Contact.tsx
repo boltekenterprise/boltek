@@ -54,7 +54,7 @@ export default function Contact() {
           </h2>
           <div className="section-divider mx-auto mb-3" />
           <p className="text-stone-600 max-w-xl mx-auto text-sm leading-relaxed">
-            Tell us about your building and fire protection needs. Our expert will get back to you within 24 hours.
+            Tell us about your building and fire protection needs. Our team will review your enquiry and follow up.
           </p>
         </div>
 

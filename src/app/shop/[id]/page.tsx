@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ArrowLeft, Settings, HelpCircle, ShieldAlert, Award, MessageCircle, Phone } from 'lucide-react';
 import { Metadata } from "next";
 import { slugifyProduct } from "@/lib/shopCategories";
+import RelatedResources from "@/components/RelatedResources";
 
 export const revalidate = 60; // ISR: refresh every 1 minute
 
@@ -185,6 +186,11 @@ export default async function ProductDetailPage(
                       );
                     })}
                   </div>
+
+                  <RelatedResources
+                    context={`${product.title} ${product.category} ${product.subcategory || ''} ${product.details}`}
+                    currentKind="product"
+                  />
                 </div>
               )}
 
